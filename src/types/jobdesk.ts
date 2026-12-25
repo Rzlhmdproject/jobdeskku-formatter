@@ -1,5 +1,11 @@
 export type LevelJabatan = "Staff / Non-Leader" | "Leader ke atas";
 
+export type ExportFont =
+  | "Arial Narrow"
+  | "Arial"
+  | "Calibri"
+  | "Times New Roman";
+
 export type NavSection =
   | "dashboard"
   | "history"
@@ -84,5 +90,17 @@ export interface CompanyTemplate {
 export interface AppSettings {
   enforceStandardClosingPoints: boolean;
   defaultBadanUsaha: string;
-  exportFont: "Arial" | "Calibri" | "Times New Roman";
+  defaultRevisi: string;
+  defaultBerlakuTanggal: string;
+  exportFont: ExportFont;
+}
+
+export interface DraftState {
+  metadata: JobdeskMetadata;
+  notes: JobdeskNotes;
+  rawText: string;
+  uploadedFileName: string | null;
+  jobdesk: JobdeskData | null;
+  activeHistoryId: string | null;
+  savedAt: string;
 }

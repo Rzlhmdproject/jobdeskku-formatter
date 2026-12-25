@@ -9,6 +9,8 @@ import {
   Check,
   ImagePlus,
   ClipboardPaste,
+  AlertTriangle,
+  PanelRightClose,
 } from "lucide-react";
 import type {
   JobdeskData,
@@ -18,6 +20,11 @@ import type {
 } from "@/types/jobdesk";
 import { extractTextFromFile } from "@/lib/fileParser";
 import { STANDARD_TUGAS_UTAMA_CLOSING } from "@/lib/constants";
+import {
+  compressImageToDataUrl,
+  countRawSourcePoints,
+  detectUnexplainedAcronyms,
+} from "@/lib/textFormat";
 
 interface UtilityPanelProps {
   metadata: JobdeskMetadata;
@@ -29,8 +36,10 @@ interface UtilityPanelProps {
   uploadedFileName: string | null;
   onUploadedFileNameChange: (name: string | null) => void;
   jobdesk: JobdeskData | null;
+  enforceStandards: boolean;
   onGenerate: () => void;
   isGenerating: boolean;
+  onClose?: () => void;
   onNotify: (type: "success" | "error" | "info", text: string) => void;
 }
 
@@ -44,8 +53,10 @@ export function UtilityPanel({
   uploadedFileName,
   onUploadedFileNameChange,
   jobdesk,
+  enforceStandards,
   onGenerate,
   isGenerating,
+  onClose,
   onNotify,
 }: UtilityPanelProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -70,17 +81,21 @@ export function UtilityPanel({
     }
   };
 
-  const handleLogoFile = (file: File) => {
+  const handleLogoFile = async (file: File) => {
     if (!file.type.startsWith("image/")) {
       onNotify("error", "Logo harus berupa file gambar (PNG/JPG).");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      onMetadataChange({ ...metadata, logoDataUrl: String(reader.result) });
-      onNotify("success", "Logo perusahaan ditambahkan ke header dokumen.");
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressed = await compressImageToDataUrl(file, 300);
+      onMetadataChange({ ...metadata, logoDataUrl: compressed });
+      onNotify("success", "Logo perusahaan dikompres & ditambahkan ke header.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Gagal memproses logo.";
+      onNotify("error", msg);
+    } finally {
+      if (logoInputRef.current) logoInputRef.current.value = "";
+    }
   };
 
   const updateMeta = <K extends keyof JobdeskMetadata>(
@@ -100,7 +115,10 @@ export function UtilityPanel({
   const hasClosing3 = jobdesk
     ? STANDARD_TUGAS_UTAMA_CLOSING.every((rule) =>
         jobdesk.tugas_utama.some((t) =>
-          t.toLowerCase().includes(rule.toLowerCase().slice(0, 18))
+          t
+            .replace(/\*/g, "")
+            .toLowerCase()
+            .includes(rule.replace(/\*/g, "").toLowerCase().slice(0, 18))
         )
       )
     : false;
@@ -109,139 +127,157 @@ export function UtilityPanel({
     : false;
   const hasMsOffice = jobdesk
     ? jobdesk.kualifikasi.hard_skill.some((h) =>
-        h.toLowerCase().includes("ms. office")
+        h.replace(/\*/g, "").toLowerCase().includes("ms. office")
       )
     : false;
 
+  const unexplainedAcronyms = jobdesk ? detectUnexplainedAcronyms(jobdesk) : [];
+  const rawPoints = countRawSourcePoints(rawText);
+  const totalOutputPoints = jobdesk
+    ? jobdesk.tugas_utama.length +
+      jobdesk.administrasi.length +
+      jobdesk.laporan.length +
+      (metadata.levelJabatan === "Leader ke atas" ? jobdesk.wewenang.length : 0)
+    : 0;
+  const standardExtraPoints = enforceStandards ? 4 : 0;
+
   return (
     <aside className="no-print w-full xl:w-[320px] shrink-0 bg-white border-t xl:border-t-0 xl:border-l border-[#E4E6EB] flex flex-col">
+      {onClose && (
+        <div className="h-10 px-4 border-b border-[#F1F5F9] hidden xl:flex items-center justify-between">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Panel Pengaturan Dokumen
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            title="Sembunyikan panel kanan"
+          >
+            <PanelRightClose className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       <div className="p-4 space-y-5 overflow-y-auto flex-1">
-        {/* Section 1: Metadata Dokumen */}
-        <section className="space-y-3">
+        {/* Metadata */}
+        <section className="space-y-2.5">
           <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Metadata Dokumen
           </h2>
-
-          <div className="space-y-2.5">
+          <div>
+            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+              Nama Posisi
+            </label>
+            <input
+              type="text"
+              value={metadata.namaPosisi}
+              onChange={(e) => updateMeta("namaPosisi", e.target.value)}
+              placeholder="mis. Leader Logistic"
+              className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
+            />
+          </div>
+          <div>
+            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+              Badan Usaha
+            </label>
+            <input
+              type="text"
+              value={metadata.badanUsaha}
+              onChange={(e) => updateMeta("badanUsaha", e.target.value)}
+              placeholder="mis. PT Satu Media Indonesia"
+              className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-[12px] font-medium text-slate-700 mb-1">
-                Nama Posisi
+                Nomor Dokumen
               </label>
               <input
                 type="text"
-                value={metadata.namaPosisi}
-                onChange={(e) => updateMeta("namaPosisi", e.target.value)}
-                placeholder="mis. Leader Logistic"
-                className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
+                value={metadata.nomorDokumen}
+                onChange={(e) => updateMeta("nomorDokumen", e.target.value)}
+                placeholder="000/JD-..."
+                className="ui-input w-full h-9 rounded-md px-2.5 text-[12.5px]"
               />
             </div>
-
             <div>
               <label className="block text-[12px] font-medium text-slate-700 mb-1">
-                Badan Usaha
+                Revisi
               </label>
               <input
                 type="text"
-                value={metadata.badanUsaha}
-                onChange={(e) => updateMeta("badanUsaha", e.target.value)}
-                placeholder="mis. PT Satu Media Indonesia"
-                className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
+                value={metadata.revisi}
+                onChange={(e) => updateMeta("revisi", e.target.value)}
+                placeholder="00"
+                className="ui-input w-full h-9 rounded-md px-2.5 text-[12.5px]"
               />
             </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-[12px] font-medium text-slate-700 mb-1">
-                  Nomor Dokumen
-                </label>
-                <input
-                  type="text"
-                  value={metadata.nomorDokumen}
-                  onChange={(e) => updateMeta("nomorDokumen", e.target.value)}
-                  placeholder="000/JD-..."
-                  className="ui-input w-full h-9 rounded-md px-2.5 text-[12.5px]"
-                />
-              </div>
-              <div>
-                <label className="block text-[12px] font-medium text-slate-700 mb-1">
-                  Revisi
-                </label>
-                <input
-                  type="text"
-                  value={metadata.revisi}
-                  onChange={(e) => updateMeta("revisi", e.target.value)}
-                  placeholder="00"
-                  className="ui-input w-full h-9 rounded-md px-2.5 text-[12.5px]"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-[12px] font-medium text-slate-700 mb-1">
-                  Berlaku Tanggal
-                </label>
-                <input
-                  type="text"
-                  value={metadata.berlakuTanggal}
-                  onChange={(e) => updateMeta("berlakuTanggal", e.target.value)}
-                  placeholder="31/12/2026"
-                  className="ui-input w-full h-9 rounded-md px-2.5 text-[12.5px]"
-                />
-              </div>
-              <div>
-                <label className="block text-[12px] font-medium text-slate-700 mb-1">
-                  Level Jabatan
-                </label>
-                <select
-                  value={metadata.levelJabatan}
-                  onChange={(e) =>
-                    updateMeta("levelJabatan", e.target.value as LevelJabatan)
-                  }
-                  className="ui-input w-full h-9 rounded-md px-2 text-[12px]"
-                >
-                  <option value="Staff / Non-Leader">Staff / Non-Leader</option>
-                  <option value="Leader ke atas">Leader ke atas</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Optional Logo Upload */}
-            <div className="flex items-center justify-between gap-2 pt-1">
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                Berlaku Tanggal
+              </label>
               <input
-                ref={logoInputRef}
-                type="file"
-                accept="image/png,image/jpeg"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) handleLogoFile(file);
-                }}
+                type="text"
+                value={metadata.berlakuTanggal}
+                onChange={(e) => updateMeta("berlakuTanggal", e.target.value)}
+                placeholder="31/12/2026"
+                className="ui-input w-full h-9 rounded-md px-2.5 text-[12.5px]"
               />
+            </div>
+            <div>
+              <label className="block text-[12px] font-medium text-slate-700 mb-1">
+                Level Jabatan
+              </label>
+              <select
+                value={metadata.levelJabatan}
+                onChange={(e) =>
+                  updateMeta("levelJabatan", e.target.value as LevelJabatan)
+                }
+                className="ui-input w-full h-9 rounded-md px-2 text-[12px]"
+              >
+                <option value="Staff / Non-Leader">Staff / Non-Leader</option>
+                <option value="Leader ke atas">Leader ke atas</option>
+              </select>
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            <input
+              ref={logoInputRef}
+              type="file"
+              accept="image/png,image/jpeg"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void handleLogoFile(file);
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => logoInputRef.current?.click()}
+              className="btn-secondary h-8 px-3 rounded-md text-[12px] font-medium inline-flex items-center gap-1.5"
+            >
+              <ImagePlus className="w-3.5 h-3.5 text-slate-500" />
+              {metadata.logoDataUrl ? "Ganti Logo" : "Upload Logo"}
+            </button>
+            {metadata.logoDataUrl && (
               <button
                 type="button"
-                onClick={() => logoInputRef.current?.click()}
-                className="btn-secondary h-8 px-3 rounded-md text-[12px] font-medium inline-flex items-center gap-1.5"
+                onClick={() => updateMeta("logoDataUrl", undefined)}
+                className="text-[11.5px] text-rose-600 hover:underline"
               >
-                <ImagePlus className="w-3.5 h-3.5 text-slate-500" />
-                {metadata.logoDataUrl ? "Ganti Logo" : "Upload Logo Header"}
+                Hapus
               </button>
-              {metadata.logoDataUrl && (
-                <button
-                  type="button"
-                  onClick={() => updateMeta("logoDataUrl", undefined)}
-                  className="text-[11.5px] text-rose-600 hover:underline"
-                >
-                  Hapus
-                </button>
-              )}
-            </div>
+            )}
           </div>
         </section>
 
         <div className="border-t border-[#F1F5F9]" />
 
-        {/* Section 2: Konteks Organisasi */}
+        {/* Struktur */}
         <section className="space-y-2.5">
           <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Struktur & Catatan AI
@@ -278,7 +314,7 @@ export function UtilityPanel({
               type="text"
               value={notes.bawahanLangsung}
               onChange={(e) => updateNote("bawahanLangsung", e.target.value)}
-              placeholder="mis. Staff Gudang, Admin Pengiriman"
+              placeholder="mis. Staff Gudang, Admin"
               className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
             />
           </div>
@@ -290,7 +326,7 @@ export function UtilityPanel({
               rows={2}
               value={notes.instruksiKhusus}
               onChange={(e) => updateNote("instruksiKhusus", e.target.value)}
-              placeholder="Fokus KPI, aturan internal, atau istilah khusus..."
+              placeholder="Catatan tambahan konteks jabatan..."
               className="ui-input w-full rounded-md px-3 py-2 text-[12.5px] resize-none"
             />
           </div>
@@ -298,7 +334,7 @@ export function UtilityPanel({
 
         <div className="border-t border-[#F1F5F9]" />
 
-        {/* Section 3: File Mentah */}
+        {/* File Mentah */}
         <section className="space-y-2.5">
           <div className="flex items-center justify-between">
             <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -355,7 +391,7 @@ export function UtilityPanel({
                 const file = e.dataTransfer.files?.[0];
                 if (file) void handleFile(file);
               }}
-              className={`rounded-lg border border-dashed p-4 text-center transition-colors ${
+              className={`rounded-lg border border-dashed p-3.5 text-center transition-colors ${
                 isDragging
                   ? "border-[#1D4ED8] bg-blue-50/50"
                   : "border-slate-300 bg-slate-50/70 hover:border-slate-400"
@@ -368,14 +404,14 @@ export function UtilityPanel({
                 </div>
               ) : (
                 <>
-                  <Upload className="w-5 h-5 text-slate-400 mx-auto mb-1.5" />
+                  <Upload className="w-4 h-4 text-slate-400 mx-auto mb-1" />
                   <p className="text-[12px] text-slate-700 font-medium">
-                    Tarik file .docx, .pdf, atau .txt
+                    .docx, .pdf, atau .txt (maks. 15 MB)
                   </p>
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="btn-secondary mt-2.5 h-8 px-3 rounded-md text-[12px] font-medium"
+                    className="btn-secondary mt-2 h-8 px-3 rounded-md text-[12px] font-medium"
                   >
                     Pilih File
                   </button>
@@ -404,6 +440,7 @@ export function UtilityPanel({
                     {uploadedFileName || "Teks mentah manual"}
                   </p>
                   <p className="text-[10.5px] text-emerald-700">
+                    {rawPoints} poin terdeteksi •{" "}
                     {rawText.trim().length.toLocaleString("id-ID")} karakter
                   </p>
                 </div>
@@ -439,14 +476,27 @@ export function UtilityPanel({
           </button>
         </section>
 
-        {/* Section 4: Standar Check */}
+        {/* Audit Standar & Singkatan */}
         {jobdesk && (
           <>
             <div className="border-t border-[#F1F5F9]" />
-            <section className="space-y-2">
+            <section className="space-y-2.5">
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Pemeriksaan Standar
+                Pemeriksaan Standar & Fidelity
               </h2>
+
+              <div className="rounded-md bg-slate-50 border border-slate-200 px-3 py-2 text-[12px] flex items-center justify-between">
+                <span className="text-slate-600">Poin sumber vs output</span>
+                <span className="font-semibold tabular-nums text-slate-900">
+                  {rawPoints || "-"} → {totalOutputPoints}
+                  {standardExtraPoints > 0 && (
+                    <span className="text-[10.5px] font-normal text-slate-500">
+                      {" "}(+{standardExtraPoints} baku)
+                    </span>
+                  )}
+                </span>
+              </div>
+
               <ul className="space-y-1.5 text-[12px]">
                 <li className="flex items-center gap-2 text-slate-700">
                   <span
@@ -485,26 +535,30 @@ export function UtilityPanel({
                   <span>Hard Skill Ms. Office lengkap</span>
                 </li>
               </ul>
-              <div className="pt-2 grid grid-cols-3 gap-1.5 text-center">
-                <div className="rounded-md bg-slate-50 border border-slate-200 py-1.5">
-                  <div className="text-[13px] font-semibold tabular-nums text-slate-900">
-                    {jobdesk.tugas_utama.length}
+
+              {unexplainedAcronyms.length > 0 ? (
+                <div className="rounded-md bg-amber-50 border border-amber-200 p-2.5 text-[11.5px] text-amber-900">
+                  <div className="font-semibold flex items-center gap-1.5 mb-1">
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                    Singkatan belum dijelaskan ({unexplainedAcronyms.length}):
                   </div>
-                  <div className="text-[10px] text-slate-500">Utama</div>
-                </div>
-                <div className="rounded-md bg-slate-50 border border-slate-200 py-1.5">
-                  <div className="text-[13px] font-semibold tabular-nums text-slate-900">
-                    {jobdesk.administrasi.length}
+                  <div className="flex flex-wrap gap-1">
+                    {unexplainedAcronyms.map((acr) => (
+                      <span
+                        key={acr}
+                        className="px-1.5 py-0.5 rounded bg-white border border-amber-200 font-mono text-[10.5px]"
+                      >
+                        {acr}
+                      </span>
+                    ))}
                   </div>
-                  <div className="text-[10px] text-slate-500">Admin</div>
                 </div>
-                <div className="rounded-md bg-slate-50 border border-slate-200 py-1.5">
-                  <div className="text-[13px] font-semibold tabular-nums text-slate-900">
-                    {jobdesk.laporan.length}
-                  </div>
-                  <div className="text-[10px] text-slate-500">Laporan</div>
+              ) : (
+                <div className="rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-2 text-[11.5px] text-emerald-800 flex items-center gap-1.5">
+                  <Check className="w-3.5 h-3.5 shrink-0" />
+                  <span>Tidak ada singkatan tanpa penjelasan.</span>
                 </div>
-              </div>
+              )}
             </section>
           </>
         )}

@@ -1,7 +1,15 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
-import { Menu, Download, Printer, Save, Loader2 } from "lucide-react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
+import {
+  Menu,
+  Download,
+  Printer,
+  Save,
+  Loader2,
+  PanelRightOpen,
+  FilePlus2,
+} from "lucide-react";
 import { Sidebar } from "@/components/Sidebar";
 import { DocumentPreview } from "@/components/DocumentPreview";
 import { UtilityPanel } from "@/components/UtilityPanel";
@@ -22,14 +30,19 @@ import {
   EMPTY_NOTES,
 } from "@/lib/constants";
 import {
+  buildBackupPayload,
+  clearDraft,
   loadApprovalConfig,
+  loadDraft,
   loadHistory,
   loadSettings,
   loadTemplates,
   saveApprovalConfig,
+  saveDraft,
   saveHistory,
   saveSettings,
   saveTemplates,
+  type BackupPayload,
 } from "@/lib/storage";
 import { exportJobdeskToDocx } from "@/lib/docxExport";
 import type {
@@ -46,12 +59,15 @@ import type {
 export function JobdeskApp() {
   const [activeNav, setActiveNav] = useState<NavSection>("dashboard");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [rightPanelOpen, setRightPanelOpen] = useState(true);
+  const [hydrated, setHydrated] = useState(false);
 
   const [metadata, setMetadata] = useState<JobdeskMetadata>(EMPTY_METADATA);
   const [notes, setNotes] = useState<JobdeskNotes>(EMPTY_NOTES);
   const [rawText, setRawText] = useState("");
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
   const [jobdesk, setJobdesk] = useState<JobdeskData | null>(null);
+  const [activeHistoryId, setActiveHistoryId] = useState<string | null>(null);
 
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [templates, setTemplates] = useState<CompanyTemplate[]>([]);
@@ -61,6 +77,7 @@ export function JobdeskApp() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const draftTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const notify = useCallback(
     (type: ToastMessage["type"], text: string) => {
@@ -68,33 +85,73 @@ export function JobdeskApp() {
       setToasts((prev) => [...prev.slice(-3), { id, type, text }]);
       setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 4200);
+      }, 4500);
     },
     []
   );
 
   useEffect(() => {
+    const loadedSettings = loadSettings();
+    setSettings(loadedSettings);
     setHistory(loadHistory());
     setTemplates(loadTemplates());
     setApproval(loadApprovalConfig());
-    setSettings(loadSettings());
+
+    const draft = loadDraft();
+    if (draft) {
+      setMetadata(draft.metadata);
+      setNotes(draft.notes);
+      setRawText(draft.rawText);
+      setUploadedFileName(draft.uploadedFileName);
+      setJobdesk(draft.jobdesk);
+      setActiveHistoryId(draft.activeHistoryId);
+    } else {
+      setMetadata({
+        ...EMPTY_METADATA,
+        badanUsaha: loadedSettings.defaultBadanUsaha || "",
+        revisi: loadedSettings.defaultRevisi || "00",
+        berlakuTanggal: loadedSettings.defaultBerlakuTanggal || "31/12/2026",
+      });
+    }
+    setHydrated(true);
   }, []);
+
+  // Auto-save draft safely (debounced)
+  useEffect(() => {
+    if (!hydrated) return;
+    if (draftTimerRef.current) clearTimeout(draftTimerRef.current);
+    draftTimerRef.current = setTimeout(() => {
+      saveDraft({
+        metadata,
+        notes,
+        rawText,
+        uploadedFileName,
+        jobdesk,
+        activeHistoryId,
+        savedAt: new Date().toISOString(),
+      });
+    }, 500);
+    return () => {
+      if (draftTimerRef.current) clearTimeout(draftTimerRef.current);
+    };
+  }, [hydrated, metadata, notes, rawText, uploadedFileName, jobdesk, activeHistoryId]);
 
   const handleSaveHistory = (
     nextData: JobdeskData,
     meta: JobdeskMetadata,
-    noteValues: JobdeskNotes
-  ) => {
+    noteValues: JobdeskNotes,
+    forceNewId = false
+  ): string => {
     const now = new Date().toISOString();
-    const docKey = `${meta.namaPosisi.trim().toLowerCase()}-${meta.nomorDokumen.trim().toLowerCase()}`;
-    const existingIdx = history.findIndex(
-      (h) =>
-        `${h.metadata.namaPosisi.trim().toLowerCase()}-${h.metadata.nomorDokumen.trim().toLowerCase()}` ===
-        docKey
-    );
+    const targetId = forceNewId ? null : activeHistoryId;
+    const existingIdx = targetId
+      ? history.findIndex((h) => h.id === targetId)
+      : -1;
 
+    let id = targetId || `jd-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     let updated: HistoryItem[];
-    if (existingIdx >= 0 && docKey !== "-") {
+
+    if (existingIdx >= 0) {
       updated = [...history];
       updated[existingIdx] = {
         ...updated[existingIdx],
@@ -105,20 +162,44 @@ export function JobdeskApp() {
       };
     } else {
       const newItem: HistoryItem = {
-        id: `jd-${Date.now()}`,
+        id,
         createdAt: now,
         updatedAt: now,
         metadata: meta,
         notes: noteValues,
         data: nextData,
       };
-      updated = [newItem, ...history].slice(0, 30);
+      updated = [newItem, ...history].slice(0, 40);
     }
+
     setHistory(updated);
-    saveHistory(updated);
+    setActiveHistoryId(id);
+    const res = saveHistory(updated);
+    if (!res.ok && res.error) {
+      notify("error", res.error);
+    }
+    return id;
+  };
+
+  const handleNewBlankDoc = () => {
+    clearDraft();
+    setActiveHistoryId(null);
+    setJobdesk(null);
+    setRawText("");
+    setUploadedFileName(null);
+    setNotes({ ...EMPTY_NOTES });
+    setMetadata({
+      ...EMPTY_METADATA,
+      badanUsaha: settings.defaultBadanUsaha || "",
+      revisi: settings.defaultRevisi || "00",
+      berlakuTanggal: settings.defaultBerlakuTanggal || "31/12/2026",
+    });
+    setActiveNav("dashboard");
+    notify("info", "Lembar dokumen baru siap digunakan.");
   };
 
   const handleLoadSample = () => {
+    setActiveHistoryId(null);
     setMetadata({ ...DUMMY_ECOMMERCE_METADATA });
     setNotes({ ...DUMMY_ECOMMERCE_NOTES });
     setRawText(DUMMY_ECOMMERCE_RAW_TEXT);
@@ -127,7 +208,7 @@ export function JobdeskApp() {
     setActiveNav("dashboard");
     notify(
       "info",
-      "Contoh E-Commerce Manager dimuat. Anda bisa langsung mengedit atau mengunduh DOCX."
+      "Contoh E-Commerce Manager dimuat (Arial Narrow 12 pt dengan istilah Inggris miring)."
     );
   };
 
@@ -170,7 +251,7 @@ export function JobdeskApp() {
       }
 
       setJobdesk(payload.data);
-      handleSaveHistory(payload.data, metadata, notes);
+      handleSaveHistory(payload.data, metadata, notes, !activeHistoryId);
       notify(
         "success",
         `Dokumen berhasil disusun (${payload.model || "Gemini API"}) dan disimpan ke Riwayat.`
@@ -191,23 +272,30 @@ export function JobdeskApp() {
         ...jobdesk,
         identitas: {
           ...jobdesk.identitas,
+          nama_jabatan: metadata.namaPosisi || jobdesk.identitas.nama_jabatan,
           badan_usaha: metadata.badanUsaha || jobdesk.identitas.badan_usaha,
           nomor_dokumen: metadata.nomorDokumen || jobdesk.identitas.nomor_dokumen,
         },
       }
     : null;
 
-  const handleExportDocx = async () => {
-    if (!syncedJobdesk) return;
+  const handleExportDocx = async (
+    targetData: JobdeskData | null = syncedJobdesk,
+    targetMeta: JobdeskMetadata = metadata
+  ) => {
+    if (!targetData) return;
     setIsExporting(true);
     try {
       await exportJobdeskToDocx({
-        data: syncedJobdesk,
-        metadata,
+        data: targetData,
+        metadata: targetMeta,
         approval,
         font: settings.exportFont,
       });
-      notify("success", "File .docx sesuai template perusahaan berhasil diunduh.");
+      notify(
+        "success",
+        `File .docx (${settings.exportFont} 12 pt) berhasil diunduh.`
+      );
     } catch (error) {
       const msg =
         error instanceof Error ? error.message : "Gagal mengekspor .docx.";
@@ -223,16 +311,20 @@ export function JobdeskApp() {
   };
 
   const handleManualSaveHistory = () => {
-    if (!jobdesk) return;
-    handleSaveHistory(jobdesk, metadata, notes);
+    if (!syncedJobdesk) return;
+    handleSaveHistory(syncedJobdesk, metadata, notes);
     notify("success", "Perubahan disimpan ke Riwayat lokal.");
   };
 
   const handleApplyTemplate = (tpl: CompanyTemplate) => {
+    const year = new Date().getFullYear();
     setMetadata((prev) => ({
       ...prev,
       badanUsaha: tpl.namaBadanUsaha,
-      nomorDokumen: `${tpl.prefixNomor}2026`,
+      nomorDokumen: `${tpl.prefixNomor}${year}`,
+      revisi: settings.defaultRevisi || "00",
+      berlakuTanggal: settings.defaultBerlakuTanggal || "31/12/2026",
+      logoDataUrl: tpl.logoDataUrl ?? prev.logoDataUrl,
     }));
     setNotes((prev) => ({
       ...prev,
@@ -243,25 +335,44 @@ export function JobdeskApp() {
     notify("success", `Template "${tpl.namaBadanUsaha}" diterapkan.`);
   };
 
-  const handleApprovalChange = (next: ApprovalConfig) => {
-    setApproval(next);
-    saveApprovalConfig(next);
+  const handleExportBackup = () => {
+    const payload = buildBackupPayload();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `jobdeskku-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    notify("success", "Backup JSON berhasil diunduh.");
   };
 
-  const handleSettingsChange = (next: AppSettings) => {
-    setSettings(next);
-    saveSettings(next);
-  };
-
-  const handleTemplatesChange = (items: CompanyTemplate[]) => {
-    setTemplates(items);
-    saveTemplates(items);
+  const handleImportBackup = (payload: BackupPayload) => {
+    if (Array.isArray(payload.history)) {
+      setHistory(payload.history);
+      saveHistory(payload.history);
+    }
+    if (Array.isArray(payload.templates)) {
+      setTemplates(payload.templates);
+      saveTemplates(payload.templates);
+    }
+    if (payload.approval) {
+      setApproval(payload.approval);
+      saveApprovalConfig(payload.approval);
+    }
+    if (payload.settings) {
+      const merged = { ...DEFAULT_SETTINGS, ...payload.settings };
+      setSettings(merged);
+      saveSettings(merged);
+    }
+    notify("success", "Data backup berhasil dipulihkan.");
   };
 
   return (
     <>
       <div className="no-print min-h-screen flex flex-col lg:flex-row bg-[#F4F5F7]">
-        {/* Left Navigation Rail */}
         <Sidebar
           active={activeNav}
           onSelect={setActiveNav}
@@ -270,11 +381,10 @@ export function JobdeskApp() {
           onCloseMobile={() => setMobileMenuOpen(false)}
         />
 
-        {/* Center Area + Top Action Bar */}
         <div className="flex-1 min-w-0 flex flex-col">
-          {/* Top Enterprise Toolbar */}
-          <header className="h-14 bg-white border-b border-[#E4E6EB] px-4 flex items-center justify-between gap-3 sticky top-0 z-20">
-            <div className="flex items-center gap-3 min-w-0">
+          {/* Top Toolbar */}
+          <header className="h-14 bg-white border-b border-[#E4E6EB] px-4 flex items-center justify-between gap-2 sticky top-0 z-20">
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
@@ -298,18 +408,27 @@ export function JobdeskApp() {
                 {activeNav === "dashboard" && (
                   <div className="text-[11px] text-slate-500 truncate">
                     {metadata.badanUsaha || "Belum ada badan usaha"} •{" "}
-                    {metadata.nomorDokumen || "000/JD-..."}
+                    {metadata.nomorDokumen || "000/JD-..."} • Auto-save aktif
                   </div>
                 )}
               </div>
             </div>
 
             {activeNav === "dashboard" && (
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleNewBlankDoc}
+                  className="btn-secondary h-8 px-2.5 rounded-md text-[12px] font-medium hidden md:inline-flex items-center gap-1"
+                  title="Buat dokumen baru"
+                >
+                  <FilePlus2 className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Baru</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleLoadSample}
-                  className="btn-secondary h-8 px-3 rounded-md text-[12px] font-medium hidden sm:inline-flex items-center"
+                  className="btn-secondary h-8 px-2.5 rounded-md text-[12px] font-medium hidden sm:inline-flex items-center"
                 >
                   Isi Contoh
                 </button>
@@ -317,42 +436,52 @@ export function JobdeskApp() {
                   <button
                     type="button"
                     onClick={handleManualSaveHistory}
-                    className="btn-secondary h-8 px-2.5 rounded-md text-[12px] font-medium inline-flex items-center gap-1.5"
+                    className="btn-secondary h-8 px-2.5 rounded-md text-[12px] font-medium inline-flex items-center gap-1"
                     title="Simpan ke Riwayat"
                   >
                     <Save className="w-3.5 h-3.5 text-slate-500" />
-                    <span className="hidden md:inline">Simpan</span>
+                    <span className="hidden lg:inline">Simpan</span>
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={handlePrintPdf}
                   disabled={!jobdesk}
-                  className="btn-secondary h-8 px-3 rounded-md text-[12px] font-medium inline-flex items-center gap-1.5"
+                  className="btn-secondary h-8 px-2.5 rounded-md text-[12px] font-medium inline-flex items-center gap-1"
                 >
                   <Printer className="w-3.5 h-3.5 text-slate-500" />
-                  <span className="hidden sm:inline">Print PDF</span>
+                  <span className="hidden sm:inline">Print</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleExportDocx()}
                   disabled={!jobdesk || isExporting}
-                  className="btn-primary h-8 px-3.5 rounded-md text-[12px] font-medium inline-flex items-center gap-1.5"
+                  className="btn-primary h-8 px-3 rounded-md text-[12px] font-medium inline-flex items-center gap-1.5"
                 >
                   {isExporting ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
                     <Download className="w-3.5 h-3.5" />
                   )}
-                  <span>Download .DOCX</span>
+                  <span>.DOCX</span>
                 </button>
+                {!rightPanelOpen && (
+                  <button
+                    type="button"
+                    onClick={() => setRightPanelOpen(true)}
+                    className="btn-secondary h-8 px-2 rounded-md hidden xl:inline-flex items-center"
+                    title="Tampilkan panel kanan"
+                  >
+                    <PanelRightOpen className="w-4 h-4 text-slate-600" />
+                  </button>
+                )}
               </div>
             )}
           </header>
 
-          {/* Main Scrollable Workspace */}
+          {/* Main Area */}
           <div className="flex-1 flex flex-col xl:flex-row min-w-0">
-            <main className="flex-1 min-w-0 p-4 sm:p-6 overflow-y-auto">
+            <main className="flex-1 min-w-0 p-4 sm:p-5 overflow-y-auto">
               {activeNav === "dashboard" && (
                 <DocumentPreview
                   data={jobdesk}
@@ -360,6 +489,7 @@ export function JobdeskApp() {
                   approval={approval}
                   font={settings.exportFont}
                   onChange={setJobdesk}
+                  onMetadataChange={setMetadata}
                   onLoadSample={handleLoadSample}
                 />
               )}
@@ -368,20 +498,36 @@ export function JobdeskApp() {
                 <HistoryView
                   items={history}
                   onOpen={(item) => {
+                    setActiveHistoryId(item.id);
                     setMetadata(item.metadata);
                     setNotes(item.notes);
                     setJobdesk(item.data);
                     setActiveNav("dashboard");
                     notify("info", `Dokumen "${item.metadata.namaPosisi}" dibuka.`);
                   }}
+                  onDuplicate={(item) => {
+                    setActiveHistoryId(null);
+                    const copyMeta = {
+                      ...item.metadata,
+                      namaPosisi: `${item.metadata.namaPosisi} (Salinan)`,
+                    };
+                    setMetadata(copyMeta);
+                    setNotes(item.notes);
+                    setJobdesk(structuredClone(item.data));
+                    setActiveNav("dashboard");
+                    notify("info", "Salinan dibuka sebagai draft baru.");
+                  }}
+                  onDownload={(item) => void handleExportDocx(item.data, item.metadata)}
                   onDelete={(id) => {
                     const next = history.filter((h) => h.id !== id);
                     setHistory(next);
+                    if (activeHistoryId === id) setActiveHistoryId(null);
                     saveHistory(next);
                     notify("info", "Dokumen dihapus dari riwayat.");
                   }}
                   onClearAll={() => {
                     setHistory([]);
+                    setActiveHistoryId(null);
                     saveHistory([]);
                     notify("info", "Semua riwayat telah dihapus.");
                   }}
@@ -391,28 +537,49 @@ export function JobdeskApp() {
               {activeNav === "templates" && (
                 <TemplatesView
                   templates={templates}
-                  onSaveTemplates={handleTemplatesChange}
+                  onSaveTemplates={(items) => {
+                    setTemplates(items);
+                    const res = saveTemplates(items);
+                    if (!res.ok && res.error) notify("error", res.error);
+                  }}
                   onApplyTemplate={handleApplyTemplate}
+                  onNotify={notify}
                 />
               )}
 
               {activeNav === "approval" && (
                 <ApprovalView
                   approval={approval}
-                  onChange={handleApprovalChange}
+                  font={settings.exportFont}
+                  onChange={(next) => {
+                    setApproval(next);
+                    const res = saveApprovalConfig(next);
+                    if (!res.ok && res.error) notify("error", res.error);
+                  }}
                   onReset={() => {
-                    handleApprovalChange(DEFAULT_APPROVAL_CONFIG);
+                    setApproval(DEFAULT_APPROVAL_CONFIG);
+                    saveApprovalConfig(DEFAULT_APPROVAL_CONFIG);
                     notify("info", "Penanda tangan dikembalikan ke default.");
                   }}
                 />
               )}
 
               {activeNav === "settings" && (
-                <SettingsView settings={settings} onChange={handleSettingsChange} />
+                <SettingsView
+                  settings={settings}
+                  onChange={(next) => {
+                    setSettings(next);
+                    const res = saveSettings(next);
+                    if (!res.ok && res.error) notify("error", res.error);
+                  }}
+                  onExportBackup={handleExportBackup}
+                  onImportBackup={handleImportBackup}
+                  onNotify={notify}
+                />
               )}
             </main>
 
-            {activeNav === "dashboard" && (
+            {activeNav === "dashboard" && rightPanelOpen && (
               <UtilityPanel
                 metadata={metadata}
                 onMetadataChange={setMetadata}
@@ -423,8 +590,10 @@ export function JobdeskApp() {
                 uploadedFileName={uploadedFileName}
                 onUploadedFileNameChange={setUploadedFileName}
                 jobdesk={jobdesk}
+                enforceStandards={settings.enforceStandardClosingPoints}
                 onGenerate={() => void handleGenerate()}
                 isGenerating={isGenerating}
+                onClose={() => setRightPanelOpen(false)}
                 onNotify={notify}
               />
             )}
@@ -432,7 +601,6 @@ export function JobdeskApp() {
         </div>
       </div>
 
-      {/* Formal A4 White Print View */}
       <PrintDocument
         data={syncedJobdesk}
         metadata={metadata}

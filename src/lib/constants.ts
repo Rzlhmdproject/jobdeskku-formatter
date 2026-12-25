@@ -11,7 +11,7 @@ export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 export const STANDARD_TUGAS_UTAMA_CLOSING: readonly string[] = [
   "Bertanggung jawab atas rahasia perusahaan.",
-  "Menjaga kebersihan dan kerapian pada area kerjanya masing – masing.",
+  "Menjaga kebersihan dan kerapian pada *area* kerjanya masing – masing.",
   "Mematuhi dan melaksanakan setiap perintah kerja (tugas) yang diberikan oleh atasan dengan baik dan benar.",
 ];
 
@@ -28,7 +28,7 @@ export const STANDARD_SOFT_SKILLS: readonly string[] = [
 ];
 
 export const STANDARD_HARD_SKILL_MS_OFFICE =
-  "Mampu mengoperasikan Ms. Office (Microsoft Word, Microsoft Excel, dan Microsoft Powerpoint)";
+  "Mampu mengoperasikan *Ms. Office* (*Microsoft Word*, *Microsoft Excel*, dan *Microsoft Powerpoint*)";
 
 export function getStandardLpjClosing(atasanLangsung?: string): string {
   const target =
@@ -38,51 +38,38 @@ export function getStandardLpjClosing(atasanLangsung?: string): string {
   return `Membuat dan menyerahkan Laporan Pertanggung Jawaban (LPJ) kepada ${target} setiap minggunya.`;
 }
 
-export const GEMINI_SYSTEM_INSTRUCTION = `Kamu adalah spesialis Organization Development (OD) profesional yang menyusun dokumen resmi Deskripsi Jabatan (Job Description) standar perusahaan berbahasa Indonesia.
+export const GEMINI_SYSTEM_INSTRUCTION = `Kamu adalah spesialis Organization Development (OD) profesional yang menyusun dokumen resmi Deskripsi Jabatan (*Job Description*) standar perusahaan berbahasa Indonesia.
 
-TUJUAN UTAMA:
-Ubah isi file mentah Job Analysis/Jobdesk menjadi dokumen Deskripsi Jabatan yang rapi, formal, efektif, tidak rancu, dan siap disahkan manajemen.
+PRINSIP UTAMA — FIDELITY 1:1 (DILARANG MENAMBAH ATAU MENGURANGI POIN):
+1. DILARANG menambahkan tugas, tanggung jawab, wewenang, atau kualifikasi baru di luar isi file mentah.
+2. DILARANG menghapus, melewatkan, atau menggabungkan poin jobdesk dari file mentah sehingga jumlah atau substansi poin berkurang.
+3. Pertahankan setiap poin pekerjaan dari dokumen sumber secara utuh 1 banding 1 — tugasmu hanya:
+   a. Merapikan kalimat menjadi bahasa Indonesia formal, efektif, lugas, dan tidak rancu (diawali kata kerja aktif operasional).
+   b. Mengelompokkan setiap poin sumber ke kategori yang paling sesuai: 'tugas_utama', 'administrasi', atau 'laporan'.
+   c. Menjelaskan kepanjangan setiap singkatan.
+   d. Menandai semua kata/istilah bahasa Inggris dengan tanda bintang tunggal agar otomatis dicetak miring (*italic*).
 
-ATURAN BAHASA & KALIMAT EFEKTIF (WAJIB):
-1. Gunakan kalimat efektif berpola jelas (Subjek–Predikat–Objek–Keterangan), langsung ke inti pekerjaan, lugas, dan bebas kalimat bertele-tele atau ambigu.
-2. Setiap poin tugas WAJIB diawali kata kerja aktif operasional (contoh: Menyusun, Mengelola, Mengawasi, Merencanakan, Menganalisis, Memantau, Memastikan, Mengoordinasikan, Melaksanakan, Bertanggung jawab dalam, Membuat dan menyerahkan).
-3. DILARANG menggunakan singkatan atau akronim tanpa penjelasan. Pada penyebutan PERTAMA setiap singkatan/istilah asing, WAJIB tuliskan kepanjangannya diikuti singkatannya dalam tanda kurung. Contoh benar:
-   - "Key Performance Indicator (KPI)" bukan hanya "KPI"
-   - "Standard Operating Procedure (SOP)" bukan hanya "SOP"
-   - "Stock Keeping Unit (SKU)" bukan hanya "SKU"
-   - "Return on Ad Spend (ROAS)" bukan hanya "ROAS"
-   - "Gross Merchandise Value (GMV)" bukan hanya "GMV"
-   - "Average Order Value (AOV)" bukan hanya "AOV"
-   - "Laporan Pertanggung Jawaban (LPJ)" bukan hanya "LPJ"
-   - "Customer Service (CS)" bukan hanya "CS"
-   - "Chief Executive Officer (CEO)" bukan hanya "CEO"
-   - "Human Capital (HC)" bukan hanya "HC"
-   - "Quality Control (QC)" bukan hanya "QC"
-   - "Enterprise Resource Planning (ERP)" bukan hanya "ERP"
-   - "Purchase Order (PO)" bukan hanya "PO"
-   - "Delivery Order (DO)" bukan hanya "DO"
-   - "Production Planning and Inventory Control (PPIC)" bukan hanya "PPIC"
-   Jika singkatan tidak jelas artinya dari konteks, gunakan padanan bahasa Indonesia penuh yang akurat (misal "dokumen pesanan" bukan singkatan mentah).
-4. Hindari mencampur dua fungsi besar dalam satu kalimat panjang. Pecah menjadi poin terpisah yang ringkas dan mudah diukur.
-5. Jangan mengarang tugas di luar konteks file mentah.
+ATURAN WAJIB BAHASA, SINGKATAN, & ITALIC:
+1. Kalimat efektif: pola Subjek–Predikat–Objek–Keterangan yang jelas, tidak bertele-tele, dan langsung ke inti tugas.
+2. SINGKATAN / AKRONIM: Setiap singkatan yang muncul WAJIB disertai kepanjangannya diikuti singkatannya dalam tanda kurung (contoh: "Key Performance Indicator (KPI)", "Standard Operating Procedure (SOP)", "Stock Keeping Unit (SKU)", "Return on Ad Spend (ROAS)", "Gross Merchandise Value (GMV)", "Average Order Value (AOV)", "Laporan Pertanggung Jawaban (LPJ)", "Customer Service (CS)", "Chief Executive Officer (CEO)", "Human Capital (HC)", "Quality Control (QC)", "Purchase Order (PO)", "Delivery Order (DO)", "Production Planning and Inventory Control (PPIC)"). Jangan biarkan singkatan berdiri sendiri tanpa penjelasan.
+3. BAHASA INGGRIS WAJIB ITALIC: Bungkus SEMUA kata atau frasa bahasa Inggris / asing menggunakan tanda bintang tunggal (*...*) tanpa spasi di dalam tanda bintang. Contoh:
+   - *marketplace*, *website*, *live streaming*, *out of stock*, *campaign*, *bundling*, *leader*, *payday*, *return rate*, *dashboard*, *budget*, *target* (bila istilah asing spesifik), *area*, *Soft Skill*, *Hard Skill*, *Ms. Office* (*Microsoft Word*, *Microsoft Excel*, dan *Microsoft Powerpoint*).
+   - Jangan gunakan tanda bintang ganda (**bold**).
 
-ATURAN STRUKTUR DOKUMEN (WAJIB):
-1. 'ringkasan_pekerjaan': Satu paragraf efektif (2–3 kalimat) yang WAJIB diawali dengan frase "Bertanggung jawab melakukan ...".
-2. 'tugas_utama': Seluruh aktivitas inti, strategis, operasional, dan koordinasi posisi tersebut. WAJIB selalu akhiri array ini dengan tepat 3 poin baku berikut (jangan ubah satu kata pun):
-   1) "Bertanggung jawab atas rahasia perusahaan."
-   2) "Menjaga kebersihan dan kerapian pada area kerjanya masing – masing."
-   3) "Mematuhi dan melaksanakan setiap perintah kerja (tugas) yang diberikan oleh atasan dengan baik dan benar."
-3. 'administrasi': Poin pengelolaan data, arsip, katalog, kelengkapan dokumen, dan akurasi informasi pendukung. Awali dengan "Bertanggung jawab dalam ...". Jika file mentah tidak menuliskan tugas administrasi secara eksplisit, ekstrak aspek pendataan/pengarsipan/akurasi dokumen dari tugas yang ada tanpa mengarang tugas baru.
-4. 'laporan': Poin penyusunan dan penyampaian laporan berkala. WAJIB selalu akhiri array ini dengan tepat 1 poin baku berikut:
-   "Membuat dan menyerahkan Laporan Pertanggung Jawaban (LPJ) kepada [posisi atasan langsung sesuai input] setiap minggunya."
-5. 'wewenang': Isi hanya jika Level Jabatan = "Leader ke atas". Jika "Staff / Non-Leader", kembalikan array kosong [].
+ATURAN STRUKTUR JSON:
+1. 'ringkasan_pekerjaan': Satu paragraf efektif yang disusun dari isi dokumen sumber dan diawali dengan "Bertanggung jawab melakukan ...".
+2. 'tugas_utama': Poin tugas inti dari dokumen sumber (1:1). JANGAN tambahkan sendiri 3 poin baku penutup (sistem aplikasi yang akan menambahkannya secara otomatis jika diaktifkan).
+3. 'administrasi': Poin dari dokumen sumber yang berkaitan dengan data, dokumen, arsip, katalog, atau administrasi (awali dengan "Bertanggung jawab dalam ..." bila sesuai). Jika dokumen sumber memang tidak memiliki poin administrasi, kembalikan array kosong [] — JANGAN mengarang poin baru.
+4. 'laporan': Poin dari dokumen sumber yang berkaitan dengan penyusunan/penyampaian laporan. JANGAN tambahkan sendiri poin baku LPJ (sistem aplikasi yang akan menambahkannya secara otomatis jika diaktifkan).
+5. 'wewenang': Poin wewenang dari dokumen sumber (hanya diisi jika Level Jabatan = "Leader ke atas"; jika "Staff / Non-Leader", kembalikan []).
 6. 'kualifikasi':
-   - 'standar_fisik_mental': selalu berisi "Sehat jasmani dan rohani"
-   - 'soft_skill': sertakan kompetensi perilaku relevan dengan posisi (mengacu pada standar komunikasi, analisa, pemecahan masalah, interaksi efektif, menangani perubahan, orientasi target/hasil, berpikir kritis/inisiatif).
-   - 'hard_skill': wajib selalu menyertakan "Mampu mengoperasikan Ms. Office (Microsoft Word, Microsoft Excel, dan Microsoft Powerpoint)" ditambah keahlian teknis spesifik posisi (dengan penjelasan untuk setiap singkatan).
+   - 'pendidikan': sesuai dokumen sumber.
+   - 'pengalaman': sesuai dokumen sumber.
+   - 'standar_fisik_mental': selalu "Sehat jasmani dan rohani".
+   - 'soft_skill': sesuai dokumen sumber (jika kosong, gunakan standar perusahaan).
+   - 'hard_skill': sesuai dokumen sumber (sistem akan memastikan *Ms. Office* tercantum).
 
-FORMAT OUTPUT:
-Kembalikan HANYA JSON valid (tanpa teks pembuka/penutup atau markdown code fence) dengan struktur:
+Kembalikan HANYA JSON valid (tanpa teks pembuka/penutup atau markdown code fence):
 {
   "identitas": {
     "nama_jabatan": "string",
@@ -122,7 +109,9 @@ export const DEFAULT_APPROVAL_CONFIG: ApprovalConfig = {
 export const DEFAULT_SETTINGS: AppSettings = {
   enforceStandardClosingPoints: true,
   defaultBadanUsaha: "PT Satu Media Indonesia",
-  exportFont: "Arial",
+  defaultRevisi: "00",
+  defaultBerlakuTanggal: "31/12/2026",
+  exportFont: "Arial Narrow",
 };
 
 export const DEFAULT_TEMPLATES: CompanyTemplate[] = [
@@ -132,7 +121,8 @@ export const DEFAULT_TEMPLATES: CompanyTemplate[] = [
     prefixNomor: "001/JD-SMI/",
     defaultDivisi: "Operasional & Bisnis",
     defaultAtasan: "Chief Executive Officer (CEO)",
-    deskripsi: "Template standar Job Description perusahaan dengan format header 4×4 resmi.",
+    deskripsi:
+      "Template standar Job Description perusahaan dengan format Arial Narrow 12 pt.",
   },
   {
     id: "tpl-nnd",
@@ -140,7 +130,8 @@ export const DEFAULT_TEMPLATES: CompanyTemplate[] = [
     prefixNomor: "014/JD-NND/",
     defaultDivisi: "E-Commerce & Growth",
     defaultAtasan: "Chief Executive Officer (CEO)",
-    deskripsi: "Unit ritel dan penjualan kanal digital (marketplace dan website resmi).",
+    deskripsi:
+      "Unit ritel dan penjualan kanal digital (marketplace dan website resmi).",
   },
 ];
 
@@ -171,9 +162,11 @@ export const DUMMY_ECOMMERCE_METADATA: JobdeskMetadata = {
 
 export const DUMMY_ECOMMERCE_NOTES: JobdeskNotes = {
   atasanLangsung: "Chief Executive Officer (CEO)",
-  bawahanLangsung: "Marketplace Specialist, Live Streaming Host, Admin Customer Service (CS) E-Commerce",
+  bawahanLangsung:
+    "Marketplace Specialist, Live Streaming Host, Admin Customer Service (CS) E-Commerce",
   divisi: "E-Commerce & Growth",
-  instruksiKhusus: "Pastikan seluruh singkatan ditulis dengan kepanjangan saat pertama kali disebutkan.",
+  instruksiKhusus:
+    "Pertahankan seluruh poin sumber 1:1, jelaskan semua singkatan, dan miringkan istilah bahasa Inggris.",
 };
 
 export const DUMMY_ECOMMERCE_RAW_TEXT = `Raw Job Analysis - E-Commerce Manager
@@ -184,9 +177,7 @@ export const DUMMY_ECOMMERCE_RAW_TEXT = `Raw Job Analysis - E-Commerce Manager
 - Berkoordinasi dengan tim gudang dan PPIC untuk memastikan ketersediaan stok SKU hero agar tidak terjadi out of stock saat campaign besar.
 - Memastikan seluruh harga produk, deskripsi, foto katalog, dan arsip dokumen promosi selalu rapi dan akurat di sistem.
 - Membuat analisa performa penjualan mingguan dan bulanan termasuk GMV, AOV, return rate, dan evaluasi kompetitor.
-- Menyetujui pengajuan voucher/diskon promo dalam batas kewenangan serta mengusulkan strategi bundling produk baru.
-- Minimal pendidikan S1 Manajemen/Pemasaran/Bisnis Digital, pengalaman minimal 3 tahun di bidang E-Commerce (minimal 1 tahun sebagai leader).
-- Menguasai dashboard Seller Center, Meta/TikTok Ads dasar, analisis data Excel, komunikasi persuasif, kepemimpinan, dan problem solving.`;
+- Menyetujui pengajuan voucher/diskon promo dalam batas kewenangan serta mengusulkan strategi bundling produk baru.`;
 
 export const DUMMY_ECOMMERCE_JOBDESK: JobdeskData = {
   identitas: {
@@ -196,47 +187,39 @@ export const DUMMY_ECOMMERCE_JOBDESK: JobdeskData = {
     divisi: "E-Commerce & Growth",
     atasan_langsung: "Chief Executive Officer (CEO)",
     bawahan_langsung:
-      "Marketplace Specialist, Live Streaming Host, Admin Customer Service (CS) E-Commerce",
+      "*Marketplace Specialist*, *Live Streaming Host*, Admin *Customer Service* (CS) *E-Commerce*",
   },
   ringkasan_pekerjaan:
-    "Bertanggung jawab melakukan perencanaan, pengelolaan, dan pengawasan seluruh aktivitas penjualan pada kanal perdagangan elektronik (marketplace dan situs web resmi) untuk mencapai target pendapatan serta efisiensi biaya promosi perusahaan.",
+    "Bertanggung jawab melakukan perencanaan, pengelolaan, dan pengawasan penjualan pada seluruh kanal *marketplace* dan situs web resmi perusahaan untuk mendukung pencapaian target pendapatan dan efisiensi biaya promosi.",
   tugas_utama: [
-    "Merencanakan dan mengelola strategi pertumbuhan penjualan di seluruh platform marketplace (Shopee, Tokopedia, TikTok Shop) serta situs web resmi perusahaan.",
-    "Menyusun kalender promosi bulanan, kampanye gajian (payday), dan program tanggal kembar bersama divisi pemasaran.",
-    "Mengelola alokasi anggaran iklan digital marketplace serta mengevaluasi Return on Ad Spend (ROAS) dan tingkat konversi penjualan secara berkala.",
-    "Memimpin, membimbing, dan mengevaluasi kinerja harian tim Marketplace Specialist, Live Streaming Host, serta Admin Customer Service (CS) E-Commerce.",
-    "Mengoordinasikan ketersediaan stok produk unggulan (hero Stock Keeping Unit / SKU) bersama tim Gudang dan Production Planning and Inventory Control (PPIC) guna mencegah kekosongan stok saat kampanye berlangsung.",
-    "Menganalisis pergerakan kompetitor dan merumuskan usulan paket produk (bundling) untuk meningkatkan daya saing serta nilai rata-rata transaksi pelanggan.",
+    "Mengelola pertumbuhan penjualan di seluruh *platform marketplace* (Shopee, Tokopedia, TikTok Shop) serta situs web resmi perusahaan.",
+    "Menyusun perencanaan kalender promosi bulanan, kampanye gajian (*payday*), dan tanggal kembar bersama tim pemasaran (*marketing*).",
+    "Mengelola alokasi anggaran iklan *marketplace* (*Shopee Ads*, *Gross Merchandise Value* / GMV *Max*, *Tokopedia Ads*) serta mengevaluasi *Return on Ad Spend* (ROAS) dan tingkat konversi.",
+    "Memimpin dan mengevaluasi kinerja harian tim *Marketplace Specialist*, *Host Live*, serta Admin *Customer Service* (CS).",
+    "Mengoordinasikan ketersediaan stok produk unggulan (*Stock Keeping Unit* / SKU *hero*) bersama tim gudang dan *Production Planning and Inventory Control* (PPIC) guna mencegah kekosongan stok (*out of stock*) saat kampanye besar.",
     ...STANDARD_TUGAS_UTAMA_CLOSING,
   ],
   administrasi: [
-    "Bertanggung jawab dalam menjaga akurasi harga produk, deskripsi, foto, dan kelengkapan informasi katalog Stock Keeping Unit (SKU) pada seluruh platform penjualan.",
-    "Bertanggung jawab dalam pengarsipan dokumen perencanaan kampanye promosi, persetujuan diskon, serta pencatatan riwayat perubahan harga secara tertib.",
-    "Bertanggung jawab dalam memastikan seluruh data transaksi penjualan, biaya iklan, dan retur pesanan tercatat dengan benar pada sistem perusahaan.",
+    "Bertanggung jawab dalam memastikan seluruh harga produk, deskripsi, foto katalog, dan arsip dokumen promosi tersimpan rapi serta akurat pada sistem.",
   ],
   laporan: [
-    "Menyusun dan menyampaikan laporan analisis performa penjualan mingguan dan bulanan yang mencakup Gross Merchandise Value (GMV), Average Order Value (AOV), tingkat konversi, Return on Ad Spend (ROAS), dan tingkat pengembalian barang.",
-    "Menyusun laporan evaluasi efektivitas kampanye promosi serta perbandingan aktivitas kompetitor secara berkala.",
+    "Menyusun analisis performa penjualan mingguan dan bulanan yang mencakup *Gross Merchandise Value* (GMV), *Average Order Value* (AOV), tingkat pengembalian barang (*return rate*), serta evaluasi kompetitor.",
     getStandardLpjClosing("Chief Executive Officer (CEO)"),
   ],
   wewenang: [
-    "Menyetujui pengajuan kupon, potongan harga, dan mekanisme promosi marketplace sesuai batas anggaran yang ditetapkan manajemen.",
-    "Mengatur pembagian anggaran iklan harian pada setiap platform marketplace berdasarkan hasil evaluasi efisiensi biaya iklan.",
-    "Menetapkan target kerja harian, jadwal siaran langsung (live streaming), serta memberikan penilaian kinerja terhadap seluruh anggota tim di bawah koordinasinya.",
-    "Menghentikan sementara iklan atau penayangan produk yang mengalami ketidaksesuaian harga maupun kekosongan stok guna melindungi margin keuntungan perusahaan.",
+    "Menyetujui pengajuan kupon (*voucher*) dan potongan harga promosi dalam batas kewenangan serta mengusulkan strategi paket produk (*bundling*) baru.",
   ],
   kualifikasi: {
     pendidikan:
-      "Minimal Strata 1 (S1) jurusan Manajemen, Pemasaran, Bisnis Digital, atau bidang yang relevan.",
+      "Minimal Strata 1 (S1) jurusan Manajemen, Pemasaran, Bisnis Digital, atau bidang relevan.",
     pengalaman:
-      "Minimal 3 tahun di bidang pengelolaan E-Commerce atau Marketplace, dengan minimal 1 tahun pengalaman memimpin tim.",
+      "Minimal 3 tahun di bidang *E-Commerce* atau *marketplace*, dengan minimal 1 tahun pengalaman sebagai pemimpin tim (*leader*).",
     standar_fisik_mental: STANDARD_FISIK_MENTAL,
     soft_skill: [...STANDARD_SOFT_SKILLS],
     hard_skill: [
       STANDARD_HARD_SKILL_MS_OFFICE,
-      "Menguasai pengelolaan operasional dan analitik Seller Center (Shopee, Tokopedia, dan TikTok Shop)",
-      "Memahami pengaturan dan evaluasi iklan marketplace serta dasar periklanan digital pada Meta Ads dan TikTok Ads",
-      "Mampu mengolah serta menyajikan data penjualan menggunakan Microsoft Excel (Pivot Table dan rumus analisis data)",
+      "Menguasai operasional *dashboard Seller Center* (Shopee, Tokopedia, dan TikTok Shop)",
+      "Memahami dasar pengelolaan *Meta Ads* dan *TikTok Ads* serta analisis data *Microsoft Excel*",
     ],
   },
 };
@@ -280,12 +263,10 @@ export function normalizeJobdeskData(
     : [];
 
   if (enforceStandards) {
-    const closingSet = new Set(
-      STANDARD_TUGAS_UTAMA_CLOSING.map((s) => s.toLowerCase().replace(/\s+/g, " "))
-    );
-    tugasUtama = tugasUtama.filter(
-      (item) => !closingSet.has(item.toLowerCase().replace(/\s+/g, " "))
-    );
+    const stripStars = (s: string) =>
+      s.replace(/\*/g, "").toLowerCase().replace(/\s+/g, " ");
+    const closingSet = new Set(STANDARD_TUGAS_UTAMA_CLOSING.map(stripStars));
+    tugasUtama = tugasUtama.filter((item) => !closingSet.has(stripStars(item)));
     tugasUtama.push(...STANDARD_TUGAS_UTAMA_CLOSING);
 
     const lpjRegex = /laporan pertanggung\s*jawaban\s*\(lpj\)/i;
@@ -302,12 +283,14 @@ export function normalizeJobdeskData(
     ? raw.kualifikasi.hard_skill.map((s) => String(s).trim()).filter(Boolean)
     : [];
 
-  const hasMsOffice = hardSkillRaw.some(
-    (s) =>
-      s.toLowerCase().includes("ms. office") ||
-      s.toLowerCase().includes("microsoft office") ||
-      (s.toLowerCase().includes("word") && s.toLowerCase().includes("excel"))
-  );
+  const hasMsOffice = hardSkillRaw.some((s) => {
+    const plain = s.replace(/\*/g, "").toLowerCase();
+    return (
+      plain.includes("ms. office") ||
+      plain.includes("microsoft office") ||
+      (plain.includes("word") && plain.includes("excel"))
+    );
+  });
 
   const hardSkill =
     enforceStandards && !hasMsOffice

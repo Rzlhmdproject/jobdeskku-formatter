@@ -2,16 +2,35 @@
 
 import React from "react";
 import { RotateCcw } from "lucide-react";
-import type { ApprovalConfig } from "@/types/jobdesk";
+import type { ApprovalConfig, ExportFont } from "@/types/jobdesk";
 import { DEFAULT_APPROVAL_CONFIG } from "@/lib/constants";
 
 interface ApprovalViewProps {
   approval: ApprovalConfig;
+  font?: ExportFont;
   onChange: (next: ApprovalConfig) => void;
   onReset: () => void;
 }
 
-export function ApprovalView({ approval, onChange, onReset }: ApprovalViewProps) {
+function getFontStack(font: ExportFont): string {
+  switch (font) {
+    case "Arial Narrow":
+      return '"Arial Narrow", "Liberation Sans Narrow", "Roboto Condensed", Arial, sans-serif';
+    case "Times New Roman":
+      return '"Times New Roman", Times, serif';
+    case "Calibri":
+      return 'Calibri, "Segoe UI", Arial, sans-serif';
+    default:
+      return "Arial, Helvetica, sans-serif";
+  }
+}
+
+export function ApprovalView({
+  approval,
+  font = "Arial Narrow",
+  onChange,
+  onReset,
+}: ApprovalViewProps) {
   const updateSide = (
     side: "left" | "right",
     field: "label" | "role" | "name",
@@ -127,22 +146,25 @@ export function ApprovalView({ approval, onChange, onReset }: ApprovalViewProps)
         </section>
       </div>
 
-      {/* Exact template preview */}
+      {/* Exact template preview using active exportFont at 12pt */}
       <section className="ui-card rounded-lg p-6">
         <div className="text-[11.5px] font-semibold uppercase tracking-wider text-slate-500 mb-4">
-          Pratinjau Sesuai Template Perusahaan
+          Pratinjau ({font} 12 pt)
         </div>
-        <div className="grid grid-cols-2 gap-6 text-center text-black font-sans text-[13px] py-2">
+        <div
+          className="grid grid-cols-2 gap-6 text-center text-black py-2"
+          style={{ fontFamily: getFontStack(font), fontSize: "12pt" }}
+        >
           <div>
             <div>{approval.left.label}</div>
             <div className="italic">{approval.left.role}</div>
-            <div className="h-14" />
+            <div className="h-16" />
             <div>{approval.left.name}</div>
           </div>
           <div>
             <div>{approval.right.label}</div>
             <div className="italic">{approval.right.role}</div>
-            <div className="h-14" />
+            <div className="h-16" />
             <div>{approval.right.name}</div>
           </div>
         </div>

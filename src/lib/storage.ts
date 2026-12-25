@@ -2,6 +2,7 @@ import type {
   AppSettings,
   ApprovalConfig,
   CompanyTemplate,
+  DraftState,
   HistoryItem,
 } from "@/types/jobdesk";
 import {
@@ -15,7 +16,13 @@ const KEYS = {
   TEMPLATES: "jobdeskku_templates_v1",
   APPROVAL: "jobdeskku_approval_v1",
   SETTINGS: "jobdeskku_settings_v1",
+  DRAFT: "jobdeskku_draft_v3",
 };
+
+export interface StorageResult {
+  ok: boolean;
+  error?: string;
+}
 
 function isBrowser(): boolean {
   return typeof window !== "undefined";
@@ -32,12 +39,17 @@ function readJson<T>(key: string, fallback: T): T {
   }
 }
 
-function writeJson<T>(key: string, value: T): void {
-  if (!isBrowser()) return;
+function writeJson<T>(key: string, value: T): StorageResult {
+  if (!isBrowser()) return { ok: true };
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
+    return { ok: true };
   } catch {
-    // Ignore storage quota errors silently
+    return {
+      ok: false,
+      error:
+        "Memori lokal browser penuh. Hapus sebagian riwayat lama atau gunakan logo berukuran lebih kecil.",
+    };
   }
 }
 
@@ -45,30 +57,68 @@ export function loadHistory(): HistoryItem[] {
   return readJson<HistoryItem[]>(KEYS.HISTORY, []);
 }
 
-export function saveHistory(items: HistoryItem[]): void {
-  writeJson(KEYS.HISTORY, items);
+export function saveHistory(items: HistoryItem[]): StorageResult {
+  return writeJson(KEYS.HISTORY, items);
 }
 
 export function loadTemplates(): CompanyTemplate[] {
   return readJson<CompanyTemplate[]>(KEYS.TEMPLATES, DEFAULT_TEMPLATES);
 }
 
-export function saveTemplates(items: CompanyTemplate[]): void {
-  writeJson(KEYS.TEMPLATES, items);
+export function saveTemplates(items: CompanyTemplate[]): StorageResult {
+  return writeJson(KEYS.TEMPLATES, items);
 }
 
 export function loadApprovalConfig(): ApprovalConfig {
   return readJson<ApprovalConfig>(KEYS.APPROVAL, DEFAULT_APPROVAL_CONFIG);
 }
 
-export function saveApprovalConfig(config: ApprovalConfig): void {
-  writeJson(KEYS.APPROVAL, config);
+export function saveApprovalConfig(config: ApprovalConfig): StorageResult {
+  return writeJson(KEYS.APPROVAL, config);
 }
 
 export function loadSettings(): AppSettings {
-  return readJson<AppSettings>(KEYS.SETTINGS, DEFAULT_SETTINGS);
+  const loaded = readJson<Partial<AppSettings>>(KEYS.SETTINGS, {});
+  return { ...DEFAULT_SETTINGS, ...loaded };
 }
 
-export function saveSettings(settings: AppSettings): void {
-  writeJson(KEYS.SETTINGS, settings);
+export function saveSettings(settings: AppSettings): StorageResult {
+  return writeJson(KEYS.SETTINGS, settings);
+}
+
+export function loadDraft(): DraftState | null {
+  return readJson<DraftState | null>(KEYS.DRAFT, null);
+}
+
+export function saveDraft(draft: DraftState): StorageResult {
+  return writeJson(KEYS.DRAFT, draft);
+}
+
+export function clearDraft(): void {
+  if (!isBrowser()) return;
+  try {
+    window.localStorage.removeItem(KEYS.DRAFT);
+  } catch {
+    // ignore
+  }
+}
+
+export interface BackupPayload {
+  version: 3;
+  exportedAt: string;
+  history: HistoryItem[];
+  templates: CompanyTemplate[];
+  approval: ApprovalConfig;
+  settings: AppSettings;
+}
+
+export function buildBackupPayload(): BackupPayload {
+  return {
+    version: 3,
+    exportedAt: new Date().toISOString(),
+    history: loadHistory(),
+    templates: loadTemplates(),
+    approval: loadApprovalConfig(),
+    settings: loadSettings(),
+  };
 }
