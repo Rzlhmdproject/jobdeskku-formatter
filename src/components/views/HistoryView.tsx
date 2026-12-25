@@ -49,14 +49,14 @@ export function HistoryView({
   }, [items, query, levelFilter]);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-4">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[20px] font-semibold tracking-tight text-slate-900">
+          <h2 className="text-[22px] font-bold tracking-tight text-[#F7F5EE]">
             Riwayat Dokumen
-          </h1>
-          <p className="text-[13px] text-slate-500 mt-0.5">
-            {items.length} dokumen tersimpan secara lokal di browser.
+          </h2>
+          <p className="text-[13px] text-[#D8D3C6]/75 mt-0.5">
+            {items.length} dokumen tersimpan secara lokal di browser ini.
           </p>
         </div>
         {items.length > 0 && (
@@ -69,14 +69,14 @@ export function HistoryView({
                     onClearAll();
                     setConfirmClear(false);
                   }}
-                  className="h-8 px-3 rounded-md text-[12px] font-semibold bg-rose-600 text-white hover:bg-rose-700"
+                  className="h-9 px-3.5 rounded-full text-[12px] font-semibold bg-rose-500/85 text-white hover:bg-rose-500"
                 >
                   Ya, Hapus Semua
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmClear(false)}
-                  className="btn-secondary h-8 px-3 rounded-md text-[12px] font-medium"
+                  className="btn-secondary h-9 px-3.5 rounded-full text-[12px] font-medium"
                 >
                   Batal
                 </button>
@@ -85,7 +85,7 @@ export function HistoryView({
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="btn-secondary h-8 px-3 rounded-md text-[12px] font-medium text-rose-700 border-rose-200 hover:bg-rose-50"
+                className="btn-secondary h-9 px-4 rounded-full text-[12px] font-medium text-rose-200 border-rose-300/30 hover:bg-rose-500/20"
               >
                 Hapus Semua
               </button>
@@ -97,128 +97,126 @@ export function HistoryView({
       {items.length > 0 && (
         <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#D8D3C6]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari nama posisi, nomor dokumen, atau badan usaha..."
-              className="ui-input w-full h-9 rounded-md pl-9 pr-3 text-[13px]"
+              className="glass-field w-full h-10 rounded-full pl-10 pr-4 text-[13px]"
             />
           </div>
           <select
             value={levelFilter}
             onChange={(e) => setLevelFilter(e.target.value)}
-            className="ui-input h-9 rounded-md px-3 text-[13px] sm:w-[190px]"
+            className="glass-field h-10 rounded-full px-4 text-[13px] sm:w-[200px]"
           >
-            <option value="all">Semua Level</option>
-            <option value="Leader ke atas">Leader ke atas</option>
-            <option value="Staff / Non-Leader">Staff / Non-Leader</option>
+            <option value="all" className="bg-[#2A2622] text-white">
+              Semua Level
+            </option>
+            <option value="Leader ke atas" className="bg-[#2A2622] text-white">
+              Leader ke atas
+            </option>
+            <option value="Staff / Non-Leader" className="bg-[#2A2622] text-white">
+              Staff / Non-Leader
+            </option>
           </select>
         </div>
       )}
 
       {items.length === 0 ? (
-        <div className="ui-card rounded-lg p-12 text-center">
-          <FileText className="w-7 h-7 text-slate-400 mx-auto mb-2.5" />
-          <h3 className="text-[14px] font-semibold text-slate-900">
+        <div className="smoked-card rounded-[24px] p-12 text-center">
+          <FileText className="w-8 h-8 text-[#D8D3C6]/60 mx-auto mb-3" />
+          <h3 className="text-[15px] font-semibold text-[#F7F5EE]">
             Belum ada riwayat dokumen
           </h3>
-          <p className="text-[12.5px] text-slate-500 mt-1">
-            Setiap dokumen yang Anda generate atau simpan akan otomatis tercatat di sini.
+          <p className="text-[13px] text-[#D8D3C6]/70 mt-1">
+            Setiap dokumen yang Anda susun atau simpan akan otomatis muncul di sini.
           </p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="ui-card rounded-lg p-10 text-center text-[13px] text-slate-500">
+        <div className="smoked-card rounded-[24px] p-10 text-center text-[13px] text-[#D8D3C6]/75">
           Tidak ada dokumen yang cocok dengan pencarian &ldquo;{query}&rdquo;.
         </div>
       ) : (
-        <div className="ui-card rounded-lg overflow-x-auto">
-          <table className="w-full text-left border-collapse text-[13px]">
-            <thead>
-              <tr className="bg-slate-50 border-b border-[#E4E6EB] text-[11.5px] font-semibold text-slate-600 uppercase tracking-wide">
-                <th className="py-2.5 px-4">Posisi</th>
-                <th className="py-2.5 px-4 hidden sm:table-cell">Nomor</th>
-                <th className="py-2.5 px-4 hidden md:table-cell">Badan Usaha</th>
-                <th className="py-2.5 px-4 hidden sm:table-cell">Diperbarui</th>
-                <th className="py-2.5 px-4 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filtered.map((item) => (
-                <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
-                  <td className="py-3 px-4 font-medium text-slate-900">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          {filtered.map((item) => (
+            <div
+              key={item.id}
+              className="smoked-card rounded-[22px] p-4 flex flex-col justify-between gap-3 hover:border-[#F7F5E8]/30 transition-colors"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="text-[15px] font-semibold text-[#F7F5EE] truncate">
                     {item.metadata.namaPosisi || "Tanpa Nama Posisi"}
-                    <div className="text-[11px] font-normal text-slate-500">
-                      {item.metadata.levelJabatan}
-                    </div>
-                  </td>
-                  <td className="py-3 px-4 text-slate-600 hidden sm:table-cell tabular-nums">
-                    {item.metadata.nomorDokumen || "-"}
-                  </td>
-                  <td className="py-3 px-4 text-slate-600 hidden md:table-cell">
-                    {item.metadata.badanUsaha || "-"}
-                  </td>
-                  <td className="py-3 px-4 text-slate-500 text-[12px] hidden sm:table-cell tabular-nums">
-                    {new Date(item.updatedAt).toLocaleDateString("id-ID", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </td>
-                  <td className="py-3 px-4 text-right">
-                    <div className="inline-flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => onDownload(item)}
-                        className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100"
-                        title="Download .DOCX"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDuplicate(item)}
-                        className="p-1.5 rounded text-slate-500 hover:text-blue-700 hover:bg-blue-50"
-                        title="Duplikasi sebagai draft baru"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                      </button>
-                      {confirmDeleteId === item.id ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onDelete(item.id);
-                            setConfirmDeleteId(null);
-                          }}
-                          className="h-7 px-2 rounded bg-rose-600 text-white text-[11px] font-medium"
-                        >
-                          Hapus?
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(item.id)}
-                          className="p-1.5 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50"
-                          title="Hapus"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => onOpen(item)}
-                        className="btn-secondary h-7 px-2.5 rounded text-[12px] font-medium inline-flex items-center gap-1 ml-1"
-                      >
-                        Buka
-                        <ArrowUpRight className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </h3>
+                  <p className="text-[12px] text-[#D8D3C6]/75 truncate mt-0.5">
+                    {item.metadata.badanUsaha || "-"} • {item.metadata.nomorDokumen || "-"}
+                  </p>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/10 text-[#F7F5E8] whitespace-nowrap">
+                  {item.metadata.levelJabatan === "Leader ke atas" ? "Leader+" : "Staff"}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                <span className="text-[11.5px] text-[#D8D3C6]/65 tabular-nums">
+                  {new Date(item.updatedAt).toLocaleDateString("id-ID", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </span>
+                <div className="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onDownload(item)}
+                    className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#F7F5E8] flex items-center justify-center"
+                    title="Download .DOCX"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDuplicate(item)}
+                    className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#F7F5E8] flex items-center justify-center"
+                    title="Duplikasi"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </button>
+                  {confirmDeleteId === item.id ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onDelete(item.id);
+                        setConfirmDeleteId(null);
+                      }}
+                      className="h-8 px-2.5 rounded-full bg-rose-500/90 text-white text-[11px] font-semibold"
+                    >
+                      Hapus?
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(item.id)}
+                      className="w-8 h-8 rounded-full bg-white/10 hover:bg-rose-500/30 text-[#D8D3C6] hover:text-rose-200 flex items-center justify-center"
+                      title="Hapus"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onOpen(item)}
+                    className="ivory-pill h-8 px-3 rounded-full text-[12px] font-semibold inline-flex items-center gap-1"
+                  >
+                    Buka
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>

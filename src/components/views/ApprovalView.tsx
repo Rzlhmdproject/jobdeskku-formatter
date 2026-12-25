@@ -38,28 +38,25 @@ export function ApprovalView({
   ) => {
     onChange({
       ...approval,
-      [side]: {
-        ...approval[side],
-        [field]: value,
-      },
+      [side]: { ...approval[side], [field]: value },
     });
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[20px] font-semibold tracking-tight text-slate-900">
+          <h2 className="text-[22px] font-bold tracking-tight text-[#F7F5EE]">
             Pengesahan Dokumen
-          </h1>
-          <p className="text-[13px] text-slate-500 mt-0.5">
-            Atur nama dan jabatan penanda tangan sesuai blok pengesahan template perusahaan.
+          </h2>
+          <p className="text-[13px] text-[#D8D3C6]/75 mt-0.5">
+            Atur nama dan jabatan penanda tangan untuk ekspor .DOCX dan Print PDF.
           </p>
         </div>
         <button
           type="button"
           onClick={onReset}
-          className="btn-secondary h-8 px-3 rounded-md text-[12px] font-medium inline-flex items-center gap-1.5"
+          className="btn-secondary h-9 px-4 rounded-full text-[12px] font-medium inline-flex items-center gap-1.5"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Reset Default
@@ -67,89 +64,89 @@ export function ApprovalView({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <section className="ui-card rounded-lg p-5 space-y-3">
-          <h2 className="text-[13.5px] font-semibold text-slate-900">
+        <section className="smoked-card rounded-[24px] p-5 space-y-3">
+          <h3 className="text-[14px] font-semibold text-[#F7F5EE]">
             Kolom Kiri (Default: {DEFAULT_APPROVAL_CONFIG.left.name})
-          </h2>
+          </h3>
           <div>
-            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+            <label className="block text-[11.5px] text-[#D8D3C6]/75 mb-1">
               Keterangan
             </label>
             <input
               type="text"
               value={approval.left.label}
               onChange={(e) => updateSide("left", "label", e.target.value)}
-              className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
+              className="glass-field w-full h-10 rounded-full px-4 text-[13px]"
             />
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-slate-700 mb-1">
-              Jabatan (tampil miring di bawah keterangan)
+            <label className="block text-[11.5px] text-[#D8D3C6]/75 mb-1">
+              Jabatan (miring di bawah keterangan)
             </label>
             <input
               type="text"
               value={approval.left.role}
               onChange={(e) => updateSide("left", "role", e.target.value)}
-              className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
+              className="glass-field w-full h-10 rounded-full px-4 text-[13px]"
             />
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+            <label className="block text-[11.5px] text-[#D8D3C6]/75 mb-1">
               Nama Lengkap
             </label>
             <input
               type="text"
               value={approval.left.name}
               onChange={(e) => updateSide("left", "name", e.target.value)}
-              className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
+              className="glass-field w-full h-10 rounded-full px-4 text-[13px]"
             />
           </div>
         </section>
 
-        <section className="ui-card rounded-lg p-5 space-y-3">
-          <h2 className="text-[13.5px] font-semibold text-slate-900">
+        <section className="smoked-card rounded-[24px] p-5 space-y-3">
+          <h3 className="text-[14px] font-semibold text-[#F7F5EE]">
             Kolom Kanan (Default: {DEFAULT_APPROVAL_CONFIG.right.name})
-          </h2>
+          </h3>
           <div>
-            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+            <label className="block text-[11.5px] text-[#D8D3C6]/75 mb-1">
               Keterangan
             </label>
             <input
               type="text"
               value={approval.right.label}
               onChange={(e) => updateSide("right", "label", e.target.value)}
-              className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
+              className="glass-field w-full h-10 rounded-full px-4 text-[13px]"
             />
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-slate-700 mb-1">
-              Jabatan (tampil miring di bawah keterangan)
+            <label className="block text-[11.5px] text-[#D8D3C6]/75 mb-1">
+              Jabatan (miring di bawah keterangan)
             </label>
             <input
               type="text"
               value={approval.right.role}
               onChange={(e) => updateSide("right", "role", e.target.value)}
-              className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
+              className="glass-field w-full h-10 rounded-full px-4 text-[13px]"
             />
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+            <label className="block text-[11.5px] text-[#D8D3C6]/75 mb-1">
               Nama Lengkap
             </label>
             <input
               type="text"
               value={approval.right.name}
               onChange={(e) => updateSide("right", "name", e.target.value)}
-              className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
+              className="glass-field w-full h-10 rounded-full px-4 text-[13px]"
             />
           </div>
         </section>
       </div>
 
-      {/* Exact template preview using active exportFont at 12pt */}
-      <section className="ui-card rounded-lg p-6">
-        <div className="text-[11.5px] font-semibold uppercase tracking-wider text-slate-500 mb-4">
-          Pratinjau ({font} 12 pt)
+      {/* Signature Warm Ivory Live Preview Card */}
+      <section className="ivory-card rounded-[24px] p-6">
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 mb-4">
+          Pratinjau Dokumen Resmi ({font} · 12 pt)
         </div>
         <div
           className="grid grid-cols-2 gap-6 text-center text-black py-2"

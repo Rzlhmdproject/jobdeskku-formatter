@@ -5,10 +5,9 @@ import "./globals.css";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
-// Crisp condensed sans fallback so "Arial Narrow" visually looks condensed on every OS/browser
 const robotoCondensed = Roboto_Condensed({
   subsets: ["latin"],
   variable: "--font-condensed",
@@ -17,7 +16,7 @@ const robotoCondensed = Roboto_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "Jobdeskku — Studio Deskripsi Jabatan Standar Perusahaan",
+  title: "Jobdeskku Formatter — Warm Spatial OD Studio",
   description:
     "Studio modern untuk menyusun Deskripsi Jabatan resmi berformat Arial Narrow 12 pt dengan cetak miring istilah bahasa Inggris, ekspor DOCX presisi, dan Print PDF.",
 };
@@ -29,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" className={`${inter.variable} ${robotoCondensed.variable}`}>
-      <body className="font-sans antialiased text-[#111827] bg-[#ECEEF2] selection:bg-indigo-100 selection:text-indigo-900">
+      <body className="font-sans antialiased text-[#F7F5EE] selection:bg-[#F7F5E8] selection:text-[#1C1B18]">
         {children}
       </body>
     </html>

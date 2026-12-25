@@ -80,9 +80,7 @@ export function TemplatesView({
     };
 
     if (editingId) {
-      onSaveTemplates(
-        templates.map((t) => (t.id === editingId ? record : t))
-      );
+      onSaveTemplates(templates.map((t) => (t.id === editingId ? record : t)));
       onNotify("success", `Template "${record.namaBadanUsaha}" diperbarui.`);
     } else {
       onSaveTemplates([record, ...templates]);
@@ -92,26 +90,26 @@ export function TemplatesView({
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5">
+    <div className="space-y-4">
       <div>
-        <h1 className="text-[20px] font-semibold tracking-tight text-slate-900">
+        <h2 className="text-[22px] font-bold tracking-tight text-[#F7F5EE]">
           Template Perusahaan
-        </h1>
-        <p className="text-[13px] text-slate-500 mt-0.5">
-          Kelola badan usaha, logo header otomatis, prefix nomor dokumen, dan struktur atasan default.
+        </h2>
+        <p className="text-[13px] text-[#D8D3C6]/75 mt-0.5">
+          Kelola badan usaha, logo header otomatis, prefix nomor dokumen, dan atasan default.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="ui-card rounded-lg p-5 space-y-3">
+      <form onSubmit={handleSubmit} className="smoked-card rounded-[24px] p-5 space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-[13.5px] font-semibold text-slate-900">
-            {editingId ? "Edit Template Badan Usaha" : "Tambah Badan Usaha"}
-          </h2>
+          <h3 className="text-[14px] font-semibold text-[#F7F5EE]">
+            {editingId ? "Edit Template Badan Usaha" : "Tambah Badan Usaha Baru"}
+          </h3>
           {editingId && (
             <button
               type="button"
               onClick={resetForm}
-              className="text-[12px] text-slate-500 hover:text-slate-800 inline-flex items-center gap-1"
+              className="text-[12px] text-[#D8D3C6]/80 hover:text-white inline-flex items-center gap-1"
             >
               <X className="w-3.5 h-3.5" /> Batal Edit
             </button>
@@ -124,28 +122,28 @@ export function TemplatesView({
             value={nama}
             onChange={(e) => setNama(e.target.value)}
             placeholder="Nama Badan Usaha"
-            className="ui-input h-9 rounded-md px-3 text-[13px]"
+            className="glass-field h-10 rounded-full px-4 text-[13px]"
           />
           <input
             type="text"
             value={prefix}
             onChange={(e) => setPrefix(e.target.value)}
             placeholder="Prefix Nomor (mis. 001/JD-SMI/)"
-            className="ui-input h-9 rounded-md px-3 text-[13px]"
+            className="glass-field h-10 rounded-full px-4 text-[13px]"
           />
           <input
             type="text"
             value={divisi}
             onChange={(e) => setDivisi(e.target.value)}
             placeholder="Divisi Default"
-            className="ui-input h-9 rounded-md px-3 text-[13px]"
+            className="glass-field h-10 rounded-full px-4 text-[13px]"
           />
           <input
             type="text"
             value={atasan}
             onChange={(e) => setAtasan(e.target.value)}
             placeholder="Atasan Langsung Default"
-            className="ui-input h-9 rounded-md px-3 text-[13px]"
+            className="glass-field h-10 rounded-full px-4 text-[13px]"
           />
         </div>
         <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
@@ -154,7 +152,7 @@ export function TemplatesView({
             value={deskripsi}
             onChange={(e) => setDeskripsi(e.target.value)}
             placeholder="Keterangan singkat (opsional)"
-            className="ui-input flex-1 h-9 rounded-md px-3 text-[13px]"
+            className="glass-field flex-1 h-10 rounded-full px-4 text-[13px]"
           />
           <input
             ref={logoRef}
@@ -169,17 +167,17 @@ export function TemplatesView({
           <button
             type="button"
             onClick={() => logoRef.current?.click()}
-            className="btn-secondary h-9 px-3 rounded-md text-[12.5px] font-medium inline-flex items-center justify-center gap-1.5"
+            className="btn-secondary h-10 px-4 rounded-full text-[12.5px] font-medium inline-flex items-center justify-center gap-1.5"
           >
-            <ImagePlus className="w-3.5 h-3.5 text-slate-500" />
+            <ImagePlus className="w-3.5 h-3.5" />
             {logoDataUrl ? "Logo Terpasang" : "Upload Logo"}
           </button>
           <button
             type="submit"
-            className="btn-primary h-9 px-4 rounded-md text-[13px] font-medium inline-flex items-center justify-center gap-1.5"
+            className="ivory-pill h-10 px-5 rounded-full text-[13px] font-semibold inline-flex items-center justify-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
-            {editingId ? "Simpan Perubahan" : "Simpan"}
+            {editingId ? "Simpan" : "Tambah"}
           </button>
         </div>
       </form>
@@ -188,61 +186,59 @@ export function TemplatesView({
         {templates.map((tpl) => (
           <div
             key={tpl.id}
-            className="ui-card rounded-lg p-4 flex flex-col justify-between gap-3"
+            className="smoked-card rounded-[22px] p-4 flex flex-col justify-between gap-3"
           >
-            <div>
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-                    {tpl.logoDataUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={tpl.logoDataUrl}
-                        alt={tpl.namaBadanUsaha}
-                        className="max-h-8 max-w-8 object-contain"
-                      />
-                    ) : (
-                      <Building2 className="w-4 h-4 text-slate-500" />
-                    )}
-                  </div>
-                  <div>
-                    <h3 className="text-[13.5px] font-semibold text-slate-900">
-                      {tpl.namaBadanUsaha}
-                    </h3>
-                    <p className="text-[11.5px] text-slate-500 tabular-nums">
-                      Prefix: {tpl.prefixNomor}
-                    </p>
-                  </div>
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center overflow-hidden shrink-0">
+                  {tpl.logoDataUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={tpl.logoDataUrl}
+                      alt={tpl.namaBadanUsaha}
+                      className="max-h-9 max-w-9 object-contain"
+                    />
+                  ) : (
+                    <Building2 className="w-5 h-5 text-[#F7F5E8]" />
+                  )}
                 </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => startEdit(tpl)}
-                    className="p-1 text-slate-400 hover:text-blue-700"
-                    title="Edit template"
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onSaveTemplates(templates.filter((item) => item.id !== tpl.id))
-                    }
-                    className="p-1 text-slate-400 hover:text-rose-600"
-                    title="Hapus template"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                <div>
+                  <h3 className="text-[14.5px] font-semibold text-[#F7F5EE]">
+                    {tpl.namaBadanUsaha}
+                  </h3>
+                  <p className="text-[11.5px] text-[#D8D3C6]/70 tabular-nums">
+                    Prefix: {tpl.prefixNomor}
+                  </p>
                 </div>
               </div>
-              <p className="text-[12.5px] text-slate-600 mt-2.5">{tpl.deskripsi}</p>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => startEdit(tpl)}
+                  className="p-1.5 rounded-full text-[#D8D3C6]/75 hover:bg-white/10 hover:text-white"
+                  title="Edit"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSaveTemplates(templates.filter((item) => item.id !== tpl.id))
+                  }
+                  className="p-1.5 rounded-full text-[#D8D3C6]/75 hover:bg-rose-500/25 hover:text-rose-200"
+                  title="Hapus"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
+            <p className="text-[12.5px] text-[#D8D3C6]/75">{tpl.deskripsi}</p>
             <button
               type="button"
               onClick={() => onApplyTemplate(tpl)}
-              className="btn-secondary w-full h-8 rounded-md text-[12px] font-medium"
+              className="ivory-pill w-full h-9 rounded-full text-[12.5px] font-semibold"
             >
-              Terapkan ke Editor
+              Gunakan di Studio
             </button>
           </div>
         ))}

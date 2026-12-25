@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { Download, Upload } from "lucide-react";
 import type { AppSettings, ExportFont } from "@/types/jobdesk";
 import { DEFAULT_GEMINI_MODEL } from "@/lib/constants";
@@ -21,7 +21,7 @@ export function SettingsView({
   onImportBackup,
   onNotify,
 }: SettingsViewProps) {
-  const importRef = useRefSafe();
+  const importRef = useRef<HTMLInputElement | null>(null);
 
   const handleImportFile = async (file: File) => {
     try {
@@ -42,20 +42,20 @@ export function SettingsView({
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-5">
+    <div className="space-y-4">
       <div>
-        <h1 className="text-[22px] font-bold tracking-tight text-slate-900">
+        <h2 className="text-[22px] font-bold tracking-tight text-[#F7F5EE]">
           Pengaturan
-        </h1>
-        <p className="text-[13px] text-slate-500 mt-0.5">
-          Konfigurasi font ekspor dokumen, standar perusahaan, backup data lokal, dan koneksi Gemini API.
+        </h2>
+        <p className="text-[13px] text-[#D8D3C6]/75 mt-0.5">
+          Konfigurasi font ekspor dokumen, standar perusahaan, backup data lokal, dan Gemini API.
         </p>
       </div>
 
-      <section className="ui-card rounded-xl p-5 space-y-3">
-        <h2 className="text-[14px] font-semibold text-slate-900">
+      <section className="smoked-card rounded-[24px] p-5 space-y-3">
+        <h3 className="text-[14px] font-semibold text-[#F7F5EE]">
           Validasi Standar Perusahaan
-        </h2>
+        </h3>
         <label className="flex items-start gap-3 cursor-pointer">
           <input
             type="checkbox"
@@ -66,26 +66,26 @@ export function SettingsView({
                 enforceStandardClosingPoints: e.target.checked,
               })
             }
-            className="mt-1 accent-[#2563EB] w-4 h-4"
+            className="mt-1 accent-[#F7F5E8] w-4 h-4"
           />
           <div>
-            <div className="text-[13px] font-medium text-slate-900">
+            <div className="text-[13.5px] font-medium text-[#F7F5EE]">
               Wajibkan poin baku penutup, LPJ mingguan, dan Ms. Office
             </div>
-            <p className="text-[12px] text-slate-500 mt-0.5 leading-relaxed">
+            <p className="text-[12px] text-[#D8D3C6]/75 mt-0.5 leading-relaxed">
               Otomatis menjaga 3 poin baku Tugas Utama, poin Laporan Pertanggung Jawaban (LPJ) mingguan, standar &ldquo;Sehat jasmani dan rohani&rdquo;, serta <em>Hard Skill Ms. Office</em>.
             </p>
           </div>
         </label>
       </section>
 
-      <section className="ui-card rounded-xl p-5 space-y-3">
-        <h2 className="text-[14px] font-semibold text-slate-900">
+      <section className="smoked-card rounded-[24px] p-5 space-y-3">
+        <h3 className="text-[14px] font-semibold text-[#F7F5EE]">
           Tipografi & Default Dokumen Baru
-        </h2>
+        </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+            <label className="block text-[11.5px] text-[#D8D3C6]/75 mb-1">
               Font Dokumen (.docx & Print PDF)
             </label>
             <select
@@ -96,16 +96,24 @@ export function SettingsView({
                   exportFont: e.target.value as ExportFont,
                 })
               }
-              className="ui-input w-full h-9 rounded-lg px-3 text-[13px]"
+              className="glass-field w-full h-10 rounded-full px-4 text-[13px]"
             >
-              <option value="Arial Narrow">Arial Narrow 12 pt (Template Asli)</option>
-              <option value="Arial">Arial 12 pt</option>
-              <option value="Calibri">Calibri 12 pt</option>
-              <option value="Times New Roman">Times New Roman 12 pt</option>
+              <option value="Arial Narrow" className="bg-[#2A2622] text-white">
+                Arial Narrow 12 pt (Template Asli)
+              </option>
+              <option value="Arial" className="bg-[#2A2622] text-white">
+                Arial 12 pt
+              </option>
+              <option value="Calibri" className="bg-[#2A2622] text-white">
+                Calibri 12 pt
+              </option>
+              <option value="Times New Roman" className="bg-[#2A2622] text-white">
+                Times New Roman 12 pt
+              </option>
             </select>
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+            <label className="block text-[11.5px] text-[#D8D3C6]/75 mb-1">
               Badan Usaha Default
             </label>
             <input
@@ -114,11 +122,11 @@ export function SettingsView({
               onChange={(e) =>
                 onChange({ ...settings, defaultBadanUsaha: e.target.value })
               }
-              className="ui-input w-full h-9 rounded-lg px-3 text-[13px]"
+              className="glass-field w-full h-10 rounded-full px-4 text-[13px]"
             />
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+            <label className="block text-[11.5px] text-[#D8D3C6]/75 mb-1">
               Revisi Default
             </label>
             <input
@@ -127,11 +135,11 @@ export function SettingsView({
               onChange={(e) =>
                 onChange({ ...settings, defaultRevisi: e.target.value })
               }
-              className="ui-input w-full h-9 rounded-lg px-3 text-[13px]"
+              className="glass-field w-full h-10 rounded-full px-4 text-[13px]"
             />
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+            <label className="block text-[11.5px] text-[#D8D3C6]/75 mb-1">
               Berlaku Tanggal Default
             </label>
             <input
@@ -140,26 +148,23 @@ export function SettingsView({
               onChange={(e) =>
                 onChange({ ...settings, defaultBerlakuTanggal: e.target.value })
               }
-              className="ui-input w-full h-9 rounded-lg px-3 text-[13px]"
+              className="glass-field w-full h-10 rounded-full px-4 text-[13px]"
             />
           </div>
         </div>
       </section>
 
-      <section className="ui-card rounded-xl p-5 space-y-3">
-        <h2 className="text-[14px] font-semibold text-slate-900">
+      <section className="smoked-card rounded-[24px] p-5 space-y-3">
+        <h3 className="text-[14px] font-semibold text-[#F7F5EE]">
           Backup & Restore Data Lokal
-        </h2>
-        <p className="text-[12.5px] text-slate-600 leading-relaxed">
-          Seluruh riwayat, template perusahaan (termasuk logo), pengesahan, dan pengaturan tersimpan di browser ini. Unduh cadangan JSON secara berkala agar aman saat ganti perangkat.
-        </p>
+        </h3>
         <div className="flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={onExportBackup}
-            className="btn-secondary h-9 px-3.5 rounded-lg text-[12.5px] font-medium inline-flex items-center gap-1.5"
+            className="ivory-pill h-9 px-4 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5"
           >
-            <Download className="w-3.5 h-3.5 text-slate-500" />
+            <Download className="w-3.5 h-3.5" />
             Export Backup (.json)
           </button>
           <input
@@ -175,32 +180,26 @@ export function SettingsView({
           <button
             type="button"
             onClick={() => importRef.current?.click()}
-            className="btn-secondary h-9 px-3.5 rounded-lg text-[12.5px] font-medium inline-flex items-center gap-1.5"
+            className="btn-secondary h-9 px-4 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5"
           >
-            <Upload className="w-3.5 h-3.5 text-slate-500" />
+            <Upload className="w-3.5 h-3.5" />
             Import Backup (.json)
           </button>
         </div>
       </section>
 
-      <section className="ui-card rounded-xl p-5 space-y-2">
-        <h2 className="text-[14px] font-semibold text-slate-900">
+      <section className="smoked-card rounded-[24px] p-5 text-[12.5px] text-[#D8D3C6]/80 space-y-1">
+        <div className="font-semibold text-[#F7F5EE]">
           Konfigurasi Gemini API (Server-Side)
-        </h2>
-        <ul className="text-[12.5px] text-slate-600 space-y-1 pl-4 list-disc">
-          <li>
-            <code className="text-slate-900 font-medium">GEMINI_API_KEY</code> — API key dari Google AI Studio.
-          </li>
-          <li>
-            <code className="text-slate-900 font-medium">GEMINI_MODEL</code> — Opsional (default:{" "}
-            <code className="text-slate-900">{DEFAULT_GEMINI_MODEL}</code>).
-          </li>
-        </ul>
+        </div>
+        <div>
+          • <code className="text-[#F7F5E8]">GEMINI_API_KEY</code> — API key dari Google AI Studio.
+        </div>
+        <div>
+          • <code className="text-[#F7F5E8]">GEMINI_MODEL</code> — default:{" "}
+          <code className="text-[#F7F5E8]">{DEFAULT_GEMINI_MODEL}</code>.
+        </div>
       </section>
     </div>
   );
-}
-
-function useRefSafe() {
-  return React.useRef<HTMLInputElement | null>(null);
 }

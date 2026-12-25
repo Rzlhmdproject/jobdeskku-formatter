@@ -121,7 +121,7 @@ export function DocumentPreview({
           <button
             type="button"
             onClick={onLoadSample}
-            className="btn-secondary h-9 px-4 rounded-md text-[13px] font-medium"
+            className="sheet-btn h-9 px-4 rounded-full text-[13px] font-semibold transition-colors"
           >
             Muat Contoh E-Commerce Manager
           </button>
@@ -338,16 +338,16 @@ export function DocumentPreview({
 
   return (
     <div className="max-w-[820px] mx-auto">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1 text-[12px] text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1 text-[12px] text-[#E5E0D5]">
         <span>
-          Font aktif: <strong className="text-slate-700">{font} 12 pt</strong> • Gunakan{" "}
-          <code className="px-1 bg-slate-200/70 rounded text-[11px]">*teks*</code> untuk cetak miring.
+          Font aktif: <strong className="text-[#F7F5E8]">{font} 12 pt</strong> • Gunakan{" "}
+          <code className="px-1.5 py-0.5 bg-white/15 rounded text-[11px] text-[#F7F5E8]">*teks*</code> untuk cetak miring.
         </span>
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={restoreTugasStandards}
-            className="inline-flex items-center gap-1 hover:text-slate-900 transition-colors"
+            className="inline-flex items-center gap-1 hover:text-white transition-colors"
           >
             <RotateCcw className="w-3 h-3" />
             Poin Baku
@@ -355,7 +355,7 @@ export function DocumentPreview({
           <button
             type="button"
             onClick={restoreLaporanStandard}
-            className="inline-flex items-center gap-1 hover:text-slate-900 transition-colors"
+            className="inline-flex items-center gap-1 hover:text-white transition-colors"
           >
             <RotateCcw className="w-3 h-3" />
             LPJ Baku

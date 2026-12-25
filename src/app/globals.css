@@ -3,63 +3,103 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 @layer base {
   html,
   body {
-    background-color: #eceef2;
-    color: #111827;
+    background-color: #211d1a;
+    color: #f7f5ee;
     min-height: 100vh;
     overflow-x: hidden;
+  }
+
+  /* Warm sunlit modern office blurred backdrop (pure CSS — zero broken external URLs) */
+  body {
+    background-image:
+      radial-gradient(58% 50% at 88% 14%, rgba(235, 224, 200, 0.36) 0%, rgba(235, 224, 200, 0) 62%),
+      radial-gradient(52% 48% at 10% 18%, rgba(164, 128, 86, 0.28) 0%, rgba(164, 128, 86, 0) 65%),
+      radial-gradient(60% 50% at 52% 100%, rgba(56, 48, 41, 0.65) 0%, rgba(33, 29, 26, 0) 72%),
+      linear-gradient(135deg, #3c342d 0%, #2a2521 48%, #473e34 100%);
+    background-attachment: fixed;
   }
 }
 
 @layer components {
-  /* Architectural dot-grid drafting desk background */
-  .studio-desk {
-    background-color: #eceef2;
-    background-image: radial-gradient(#cfd4dc 1px, transparent 1px);
-    background-size: 18px 18px;
+  .spatial-window {
+    background: linear-gradient(
+      145deg,
+      rgba(56, 52, 48, 0.72) 0%,
+      rgba(36, 33, 30, 0.78) 100%
+    );
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border: 1px solid rgba(255, 250, 236, 0.16);
+    box-shadow:
+      0 28px 70px rgba(10, 8, 6, 0.55),
+      inset 0 1px 0 rgba(255, 252, 242, 0.14);
   }
 
-  .ui-card {
-    background: #ffffff;
-    border: 1px solid #e2e5ea;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  .spatial-dock {
+    background: rgba(54, 50, 46, 0.62);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 250, 236, 0.16);
+    box-shadow: 0 18px 40px rgba(10, 8, 6, 0.35);
   }
 
-  .ui-input {
-    background: #f9fafb;
-    border: 1px solid #d7dbe2;
-    color: #111827;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  .smoked-card {
+    background: rgba(255, 252, 244, 0.065);
+    border: 1px solid rgba(255, 250, 236, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 252, 242, 0.06);
   }
 
-  .ui-input::placeholder {
-    color: #9ca3af;
+  .smoked-subcard {
+    background: rgba(20, 18, 16, 0.34);
+    border: 1px solid rgba(255, 250, 236, 0.1);
   }
 
-  .ui-input:focus {
+  .ivory-card {
+    background: #f7f5e8;
+    color: #1c1b18;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 12px 28px rgba(10, 8, 6, 0.28);
+  }
+
+  .ivory-pill {
+    background: #f7f5e8;
+    color: #1c1b18;
+    box-shadow: 0 2px 10px rgba(10, 8, 6, 0.22);
+  }
+
+  .glass-field {
+    background: rgba(20, 18, 16, 0.4);
+    border: 1px solid rgba(255, 250, 236, 0.14);
+    color: #f7f5ee;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .glass-field::placeholder {
+    color: rgba(226, 220, 206, 0.48);
+  }
+
+  .glass-field:focus {
     outline: none;
-    background: #ffffff;
-    border-color: #111827;
-    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+    background: rgba(20, 18, 16, 0.62);
+    border-color: rgba(247, 245, 232, 0.55);
+    box-shadow: 0 0 0 3px rgba(247, 245, 232, 0.12);
   }
 
+  /* Buttons used by views & A4 sheet */
   .btn-primary {
-    background: #111827;
-    color: #ffffff;
+    background: #1c1b18;
+    color: #f7f5e8;
     transition: background-color 0.15s ease, transform 0.1s ease;
   }
 
   .btn-primary:hover:not(:disabled) {
-    background: #1f2937;
-  }
-
-  .btn-primary:active:not(:disabled) {
-    transform: translateY(0.5px);
+    background: #2e2c27;
   }
 
   .btn-primary:disabled {
@@ -67,60 +107,80 @@
     cursor: not-allowed;
   }
 
-  .btn-accent {
-    background: #2563eb;
-    color: #ffffff;
-    transition: background-color 0.15s ease, transform 0.1s ease;
-  }
-
-  .btn-accent:hover:not(:disabled) {
-    background: #1d4ed8;
-  }
-
-  .btn-accent:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
   .btn-secondary {
-    background: #ffffff;
-    color: #111827;
-    border: 1px solid #d7dbe2;
+    background: rgba(255, 252, 244, 0.08);
+    color: #f7f5ee;
+    border: 1px solid rgba(255, 250, 236, 0.16);
     transition: background-color 0.15s ease, border-color 0.15s ease;
   }
 
   .btn-secondary:hover:not(:disabled) {
-    background: #f3f4f6;
-    border-color: #b7bec9;
+    background: rgba(255, 252, 244, 0.16);
+    border-color: rgba(255, 250, 236, 0.28);
   }
 
   .btn-secondary:disabled {
-    opacity: 0.45;
+    opacity: 0.4;
     cursor: not-allowed;
   }
 
+  .ui-card {
+    background: rgba(255, 252, 244, 0.065);
+    border: 1px solid rgba(255, 250, 236, 0.12);
+    color: #f7f5ee;
+  }
+
+  .ui-input {
+    background: rgba(20, 18, 16, 0.4);
+    border: 1px solid rgba(255, 250, 236, 0.14);
+    color: #f7f5ee;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .ui-input::placeholder {
+    color: rgba(226, 220, 206, 0.48);
+  }
+
+  .ui-input:focus {
+    outline: none;
+    border-color: rgba(247, 245, 232, 0.55);
+    box-shadow: 0 0 0 3px rgba(247, 245, 232, 0.12);
+  }
+
+  /* White A4 paper editor cells stay strictly light */
   .doc-edit {
     background: transparent;
+    color: #000000;
     border: 1px solid transparent;
     border-radius: 3px;
     transition: background-color 0.12s ease, border-color 0.12s ease;
   }
 
   .doc-edit:hover {
-    background: #f8fafc;
-    border-color: #cbd5e1;
+    background: #faf9f2;
+    border-color: #d6d3c4;
   }
 
   .doc-edit:focus {
     outline: none;
-    background: #eff6ff;
-    border-color: #93c5fd;
+    background: #fefce8;
+    border-color: #eab308;
+  }
+
+  .sheet-btn {
+    background: #f5f4ec;
+    color: #1c1b18;
+    border: 1px solid #d6d3c4;
+  }
+
+  .sheet-btn:hover {
+    background: #ebe8d8;
   }
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -128,12 +188,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c4cad4;
+  background: rgba(247, 245, 232, 0.22);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(247, 245, 232, 0.38);
 }
 
 /* Exact A4 Print Rules */
