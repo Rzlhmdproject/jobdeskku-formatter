@@ -10,8 +10,11 @@ export type NavSection =
 export interface JobdeskMetadata {
   namaPosisi: string;
   nomorDokumen: string;
+  revisi: string;
+  berlakuTanggal: string;
   badanUsaha: string;
   levelJabatan: LevelJabatan;
+  logoDataUrl?: string;
 }
 
 export interface JobdeskNotes {
@@ -75,6 +78,7 @@ export interface CompanyTemplate {
   defaultDivisi: string;
   defaultAtasan: string;
   deskripsi: string;
+  logoDataUrl?: string;
 }
 
 export interface AppSettings {

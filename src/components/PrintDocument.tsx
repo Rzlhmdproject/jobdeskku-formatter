@@ -1,25 +1,30 @@
 "use client";
 
 import React from "react";
-import type { ApprovalConfig, JobdeskData, LevelJabatan } from "@/types/jobdesk";
+import type {
+  ApprovalConfig,
+  JobdeskData,
+  JobdeskMetadata,
+} from "@/types/jobdesk";
 
 interface PrintDocumentProps {
   data: JobdeskData | null;
-  levelJabatan: LevelJabatan;
+  metadata: JobdeskMetadata;
   approval: ApprovalConfig;
   font?: "Arial" | "Calibri" | "Times New Roman";
 }
 
 export function PrintDocument({
   data,
-  levelJabatan,
+  metadata,
   approval,
   font = "Arial",
 }: PrintDocumentProps) {
   if (!data) return null;
 
-  const isLeader = levelJabatan === "Leader ke atas" && data.wewenang.length > 0;
-  const kualifikasiNumber = isLeader ? "5" : "4";
+  const isLeader =
+    metadata.levelJabatan === "Leader ke atas" && data.wewenang.length > 0;
+  const qualLetter = isLeader ? "E" : "D";
 
   const tugasStart = 1;
   const adminStart = tugasStart + Math.max(data.tugas_utama.length, 1);
@@ -32,136 +37,169 @@ export function PrintDocument({
         ? 'Calibri, "Segoe UI", Arial, sans-serif'
         : "Arial, Helvetica, sans-serif";
 
+  const renderHardSkill = (text: string) => {
+    const idx = text.toLowerCase().indexOf("ms. office");
+    if (idx === -1) return text;
+    return (
+      <>
+        {text.slice(0, idx)}
+        <span className="italic">{text.slice(idx)}</span>
+      </>
+    );
+  };
+
   return (
     <div
-      className="print-only hidden print-doc text-[#0F172A] bg-white"
-      style={{ fontFamily, fontSize: "10pt", lineHeight: 1.4 }}
+      className="print-only hidden print-doc text-black bg-white"
+      style={{ fontFamily, fontSize: "9.5pt", lineHeight: 1.38 }}
     >
-      {/* Formal Corporate Header */}
-      <table className="w-full border border-[#1E293B] mb-5">
+      {/* 4x4 CORPORATE HEADER */}
+      <table className="w-full border-collapse border border-black mb-5 text-[9pt]">
         <tbody>
           <tr>
-            <td className="border border-[#1E293B] px-3 py-2.5 w-[62%] align-middle">
-              <div className="text-[12pt] font-bold tracking-tight uppercase text-[#0F172A]">
-                {data.identitas.badan_usaha || "PERUSAHAAN"}
-              </div>
-              <div className="text-[8.5pt] font-semibold tracking-wider text-[#475569] mt-0.5">
-                DESKRIPSI JABATAN (JOB DESCRIPTION)
+            <td
+              rowSpan={4}
+              className="border border-black w-[20%] text-center align-middle p-2"
+            >
+              {metadata.logoDataUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={metadata.logoDataUrl}
+                  alt="Logo"
+                  className="max-h-12 max-w-[92px] mx-auto object-contain"
+                />
+              ) : (
+                "Logo"
+              )}
+            </td>
+            <td
+              rowSpan={2}
+              className="border border-black w-[46%] text-center align-middle font-bold px-2 py-1 text-[10pt]"
+            >
+              {data.identitas.badan_usaha || metadata.badanUsaha || "Nama badan Usaha"}
+            </td>
+            <td className="border border-black w-[17%] px-2 py-0.5 text-[8.5pt]">
+              Nomor
+            </td>
+            <td className="border border-black w-[17%] px-2 py-0.5 text-[8.5pt]">
+              {data.identitas.nomor_dokumen || metadata.nomorDokumen || "000/JD-..."}
+            </td>
+          </tr>
+          <tr>
+            <td className="border border-black px-2 py-0.5 text-[8.5pt]">
+              Revisi
+            </td>
+            <td className="border border-black px-2 py-0.5 text-[8.5pt]">
+              {metadata.revisi || "00"}
+            </td>
+          </tr>
+          <tr>
+            <td
+              rowSpan={2}
+              className="border border-black text-center align-middle px-2 py-1"
+            >
+              <div className="font-bold italic text-[9.5pt]">JOB DESCRIPTION</div>
+              <div className="font-bold text-[9.5pt]">
+                ({data.identitas.nama_jabatan || metadata.namaPosisi || "Nama Posisi"})
               </div>
             </td>
-            <td className="border border-[#1E293B] px-3 py-2.5 w-[38%] bg-[#F8FAFC] align-middle text-[8.5pt]">
-              <div>
-                <span className="font-bold text-[#475569]">No. Dokumen: </span>
-                <span className="font-bold text-[#0F172A]">
-                  {data.identitas.nomor_dokumen || "-"}
-                </span>
-              </div>
-              <div className="mt-0.5">
-                <span className="font-bold text-[#475569]">Level: </span>
-                <span>{levelJabatan}</span>
-              </div>
+            <td className="border border-black px-2 py-0.5 text-[8.5pt]">
+              Berlaku Tanggal
+            </td>
+            <td className="border border-black px-2 py-0.5 text-[8.5pt]">
+              {metadata.berlakuTanggal || "31/12/2026"}
+            </td>
+          </tr>
+          <tr>
+            <td className="border border-black px-2 py-0.5 text-[8.5pt]">
+              Halaman
+            </td>
+            <td className="border border-black px-2 py-0.5 text-[8.5pt]">
+              1
             </td>
           </tr>
         </tbody>
       </table>
 
-      {/* 1. IDENTITAS JABATAN */}
-      <h2 className="text-[10.5pt] font-bold text-[#0F172A] mb-1.5 uppercase">
-        1. Identitas Jabatan
-      </h2>
-      <table className="w-full border border-[#1E293B] mb-4 text-[9.5pt]">
+      {/* A. IDENTITAS JABATAN */}
+      <h2 className="font-bold text-[10pt] mb-1">A.&nbsp;&nbsp;IDENTITAS JABATAN</h2>
+      <table className="w-full mb-4 text-[9.5pt] ml-4" style={{ width: "calc(100% - 1rem)" }}>
         <tbody>
           <tr>
-            <td className="border border-[#CBD5E1] border-r-[#1E293B] px-2 py-1.5 text-center font-bold w-[6%]">
-              1.
-            </td>
-            <td className="border border-[#CBD5E1] px-2.5 py-1.5 font-bold bg-[#F8FAFC] w-[32%]">
-              Nama Jabatan
-            </td>
-            <td className="border border-[#CBD5E1] px-2.5 py-1.5 font-bold w-[62%]">
-              {data.identitas.nama_jabatan || "-"}
-            </td>
+            <td className="w-6 py-0.5">1</td>
+            <td className="w-[34%] py-0.5">Nama Jabatan</td>
+            <td className="w-4 text-center py-0.5">:</td>
+            <td className="py-0.5">{data.identitas.nama_jabatan || "-"}</td>
           </tr>
           <tr>
-            <td className="border border-[#CBD5E1] border-r-[#1E293B] px-2 py-1.5 text-center font-bold">
-              2.
-            </td>
-            <td className="border border-[#CBD5E1] px-2.5 py-1.5 font-bold bg-[#F8FAFC]">
-              Divisi
-            </td>
-            <td className="border border-[#CBD5E1] px-2.5 py-1.5">
-              {data.identitas.divisi || "-"}
-            </td>
+            <td className="py-0.5">2</td>
+            <td className="py-0.5">Divisi</td>
+            <td className="text-center py-0.5">:</td>
+            <td className="py-0.5">{data.identitas.divisi || "-"}</td>
           </tr>
           <tr>
-            <td
-              rowSpan={2}
-              className="border border-[#CBD5E1] border-r-[#1E293B] px-2 py-1.5 text-center font-bold align-middle"
-            >
-              3.
-            </td>
-            <td
-              rowSpan={2}
-              className="border border-[#CBD5E1] px-2.5 py-1.5 font-bold bg-[#F8FAFC] align-middle"
-            >
+            <td className="py-0.5">3</td>
+            <td colSpan={3} className="py-0.5">
               Kedudukan Dalam Organisasi
             </td>
-            <td className="border border-[#CBD5E1] px-2.5 py-1.5">
-              <strong>Atasan Langsung:</strong>{" "}
-              {data.identitas.atasan_langsung || "-"}
-            </td>
           </tr>
           <tr>
-            <td className="border border-[#CBD5E1] px-2.5 py-1.5">
-              <strong>Bawahan Langsung:</strong>{" "}
-              {data.identitas.bawahan_langsung || "-"}
-            </td>
+            <td />
+            <td className="pl-4 py-0.5">a.&nbsp;&nbsp;Atasan Langsung</td>
+            <td className="text-center py-0.5">:</td>
+            <td className="py-0.5">{data.identitas.atasan_langsung || "-"}</td>
+          </tr>
+          <tr>
+            <td />
+            <td className="pl-4 py-0.5">b.&nbsp;&nbsp;Bawahan Langsung</td>
+            <td className="text-center py-0.5">:</td>
+            <td className="py-0.5">{data.identitas.bawahan_langsung || "-"}</td>
           </tr>
         </tbody>
       </table>
 
-      {/* 2. RINGKASAN PEKERJAAN */}
+      {/* B. RINGKASAN PEKERJAAN */}
       <div className="print-avoid-break mb-4">
-        <h2 className="text-[10.5pt] font-bold text-[#0F172A] mb-1.5 uppercase">
-          2. Ringkasan Pekerjaan
+        <h2 className="font-bold text-[10pt] mb-1">
+          B.&nbsp;&nbsp;RINGKASAN PEKERJAAN
         </h2>
-        <div className="border border-[#1E293B] px-3 py-2.5 text-[9.5pt] text-justify leading-relaxed">
+        <p className="pl-4 text-justify text-[9.5pt] leading-relaxed">
           {data.ringkasan_pekerjaan || "-"}
-        </div>
+        </p>
       </div>
 
-      {/* 3. TUGAS DAN TANGGUNG JAWAB */}
-      <h2 className="text-[10.5pt] font-bold text-[#0F172A] mb-1.5 uppercase">
-        3. Tugas dan Tanggung Jawab
+      {/* C. TUGAS DAN TANGGUNG JAWAB */}
+      <h2 className="font-bold text-[10pt] mb-1.5">
+        C.&nbsp;&nbsp;TUGAS DAN TANGGUNG JAWAB
       </h2>
-      <table className="w-full border border-[#1E293B] mb-4 text-[9pt]">
+      <table className="w-full border-collapse border border-black mb-4 text-[9pt]">
         <thead>
-          <tr className="bg-[#0F172A] text-white">
-            <th className="border border-[#1E293B] px-2 py-1.5 text-center w-[7%]">
+          <tr>
+            <th className="border border-black px-2 py-1 text-center font-bold w-[7%]">
               NO
             </th>
-            <th className="border border-[#1E293B] px-2.5 py-1.5 text-center w-[71%]">
+            <th className="border border-black px-2.5 py-1 text-center font-bold w-[75%]">
               TANGGUNG JAWAB
             </th>
-            <th className="border border-[#1E293B] px-2.5 py-1.5 text-center w-[22%]">
+            <th className="border border-black px-2 py-1 text-center font-bold w-[18%]">
               KATEGORI
             </th>
           </tr>
         </thead>
         <tbody>
-          {(data.tugas_utama.length > 0 ? data.tugas_utama : ["-"]).map(
+          {(data.tugas_utama.length > 0 ? data.tugas_utama : [""]).map(
             (item, idx, arr) => (
-              <tr key={`p-tu-${idx}`}>
-                <td className="border border-[#CBD5E1] px-2 py-1.5 text-center align-top">
-                  {tugasStart + idx}
+              <tr key={`ptu-${idx}`}>
+                <td className="border border-black px-2 py-1 align-top">
+                  {tugasStart + idx}.
                 </td>
-                <td className="border border-[#CBD5E1] px-2.5 py-1.5 align-top">
+                <td className="border border-black px-2.5 py-1 align-top">
                   {item}
                 </td>
                 {idx === 0 && (
                   <td
                     rowSpan={arr.length}
-                    className="border border-[#CBD5E1] px-2.5 py-1.5 text-center font-bold bg-[#F1F5F9] align-middle"
+                    className="border border-black px-2 py-1 text-center align-middle"
                   >
                     Tugas Utama
                   </td>
@@ -169,20 +207,19 @@ export function PrintDocument({
               </tr>
             )
           )}
-
-          {(data.administrasi.length > 0 ? data.administrasi : ["-"]).map(
+          {(data.administrasi.length > 0 ? data.administrasi : [""]).map(
             (item, idx, arr) => (
-              <tr key={`p-adm-${idx}`}>
-                <td className="border border-[#CBD5E1] px-2 py-1.5 text-center align-top">
-                  {adminStart + idx}
+              <tr key={`padm-${idx}`}>
+                <td className="border border-black px-2 py-1 align-top">
+                  {adminStart + idx}.
                 </td>
-                <td className="border border-[#CBD5E1] px-2.5 py-1.5 align-top">
+                <td className="border border-black px-2.5 py-1 align-top">
                   {item}
                 </td>
                 {idx === 0 && (
                   <td
                     rowSpan={arr.length}
-                    className="border border-[#CBD5E1] px-2.5 py-1.5 text-center font-bold bg-[#F1F5F9] align-middle"
+                    className="border border-black px-2 py-1 text-center align-middle"
                   >
                     Administrasi
                   </td>
@@ -190,20 +227,19 @@ export function PrintDocument({
               </tr>
             )
           )}
-
-          {(data.laporan.length > 0 ? data.laporan : ["-"]).map(
+          {(data.laporan.length > 0 ? data.laporan : [""]).map(
             (item, idx, arr) => (
-              <tr key={`p-lap-${idx}`}>
-                <td className="border border-[#CBD5E1] px-2 py-1.5 text-center align-top">
-                  {laporanStart + idx}
+              <tr key={`plap-${idx}`}>
+                <td className="border border-black px-2 py-1 align-top">
+                  {laporanStart + idx}.
                 </td>
-                <td className="border border-[#CBD5E1] px-2.5 py-1.5 align-top">
+                <td className="border border-black px-2.5 py-1 align-top">
                   {item}
                 </td>
                 {idx === 0 && (
                   <td
                     rowSpan={arr.length}
-                    className="border border-[#CBD5E1] px-2.5 py-1.5 text-center font-bold bg-[#F1F5F9] align-middle"
+                    className="border border-black px-2 py-1 text-center align-middle"
                   >
                     Laporan
                   </td>
@@ -214,122 +250,108 @@ export function PrintDocument({
         </tbody>
       </table>
 
-      {/* 4. WEWENANG (Leader ke atas only) */}
+      {/* D. WEWENANG */}
       {isLeader && (
         <div className="print-avoid-break mb-4">
-          <h2 className="text-[10.5pt] font-bold text-[#0F172A] mb-1.5 uppercase">
-            4. Wewenang
-          </h2>
-          <table className="w-full border border-[#1E293B] text-[9pt]">
-            <thead>
-              <tr className="bg-[#0F172A] text-white">
-                <th className="border border-[#1E293B] px-2 py-1.5 text-center w-[7%]">
-                  NO
-                </th>
-                <th className="border border-[#1E293B] px-2.5 py-1.5 text-center w-[93%]">
-                  URAIAN WEWENANG
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.wewenang.map((item, idx) => (
-                <tr key={`p-wew-${idx}`}>
-                  <td className="border border-[#CBD5E1] px-2 py-1.5 text-center align-top">
-                    {idx + 1}
-                  </td>
-                  <td className="border border-[#CBD5E1] px-2.5 py-1.5">
-                    {item}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <h2 className="font-bold text-[10pt] mb-1">D.&nbsp;&nbsp;WEWENANG</h2>
+          <ol className="pl-9 list-decimal space-y-0.5 text-[9.5pt]">
+            {data.wewenang.map((w, idx) => (
+              <li key={`pwew-${idx}`}>{w}</li>
+            ))}
+          </ol>
         </div>
       )}
 
-      {/* 5. KUALIFIKASI & KOMPETENSI */}
+      {/* E. KUALIFIKASI & KOMPETENSI */}
       <div className="print-avoid-break mb-6">
-        <h2 className="text-[10.5pt] font-bold text-[#0F172A] mb-1.5 uppercase">
-          {kualifikasiNumber}. Kualifikasi & Kompetensi
+        <h2 className="font-bold text-[10pt] mb-1">
+          {qualLetter}.&nbsp;&nbsp;KUALIFIKASI & KOMPETENSI
         </h2>
-        <table className="w-full border border-[#1E293B] text-[9pt]">
-          <tbody>
-            <tr>
-              <td className="border border-[#CBD5E1] px-2.5 py-1.5 font-bold bg-[#F8FAFC] w-[30%]">
-                Pendidikan
-              </td>
-              <td className="border border-[#CBD5E1] px-2.5 py-1.5 w-[70%]">
-                {data.kualifikasi.pendidikan || "-"}
-              </td>
-            </tr>
-            <tr>
-              <td className="border border-[#CBD5E1] px-2.5 py-1.5 font-bold bg-[#F8FAFC]">
-                Pengalaman
-              </td>
-              <td className="border border-[#CBD5E1] px-2.5 py-1.5">
-                {data.kualifikasi.pengalaman || "-"}
-              </td>
-            </tr>
-            <tr>
-              <td className="border border-[#CBD5E1] px-2.5 py-1.5 font-bold bg-[#F8FAFC]">
-                Standar Fisik & Mental
-              </td>
-              <td className="border border-[#CBD5E1] px-2.5 py-1.5">
+        <div className="pl-4 space-y-1 text-[9.5pt]">
+          <div className="grid grid-cols-[20px_165px_12px_1fr]">
+            <span>1.</span>
+            <span>Pendidikan</span>
+            <span>:</span>
+            <span>{data.kualifikasi.pendidikan || "-"}</span>
+          </div>
+          <div className="grid grid-cols-[20px_165px_12px_1fr]">
+            <span>2.</span>
+            <span>Pengalaman</span>
+            <span>:</span>
+            <span>{data.kualifikasi.pengalaman || "-"}</span>
+          </div>
+          <div>
+            <div className="grid grid-cols-[20px_165px_12px_1fr]">
+              <span>3.</span>
+              <span>Standar Fisik & Mental</span>
+              <span>:</span>
+              <span />
+            </div>
+            <div className="pl-9 mt-0.5 flex items-center gap-2">
+              <span className="text-[7.5pt]">●</span>
+              <span>
                 {data.kualifikasi.standar_fisik_mental || "Sehat jasmani dan rohani"}
-              </td>
-            </tr>
-            <tr>
-              <td className="border border-[#CBD5E1] px-2.5 py-1.5 font-bold bg-[#F8FAFC] align-top">
-                Soft Skill
-              </td>
-              <td className="border border-[#CBD5E1] px-2.5 py-1.5">
-                <ul className="list-disc pl-4 space-y-0.5">
-                  {data.kualifikasi.soft_skill.map((s, i) => (
-                    <li key={`p-soft-${i}`}>{s}</li>
-                  ))}
-                </ul>
-              </td>
-            </tr>
-            <tr>
-              <td className="border border-[#CBD5E1] px-2.5 py-1.5 font-bold bg-[#F8FAFC] align-top">
-                Hard Skill
-              </td>
-              <td className="border border-[#CBD5E1] px-2.5 py-1.5">
-                <ul className="list-disc pl-4 space-y-0.5">
-                  {data.kualifikasi.hard_skill.map((s, i) => (
-                    <li key={`p-hard-${i}`}>{s}</li>
-                  ))}
-                </ul>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </span>
+            </div>
+          </div>
+          <div>
+            <div className="grid grid-cols-[20px_165px_12px_1fr]">
+              <span>4.</span>
+              <span className="italic">Soft Skill</span>
+              <span>:</span>
+              <span />
+            </div>
+            <div className="pl-9 mt-0.5 space-y-0.5">
+              {data.kualifikasi.soft_skill.map((s, i) => (
+                <div key={`pss-${i}`} className="flex items-start gap-2">
+                  <span className="text-[7.5pt] pt-0.5">●</span>
+                  <span>{s}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="grid grid-cols-[20px_165px_12px_1fr]">
+              <span>5.</span>
+              <span className="italic">Hard Skill</span>
+              <span>:</span>
+              <span />
+            </div>
+            <div className="pl-9 mt-0.5 space-y-0.5">
+              {data.kualifikasi.hard_skill.map((s, i) => (
+                <div key={`phs-${i}`} className="flex items-start gap-2">
+                  <span className="text-[7.5pt] pt-0.5">●</span>
+                  <span>{renderHardSkill(s)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* 6. PENGESAHAN / TANDA TANGAN */}
-      <div className="print-avoid-break">
-        <div className="text-[9.5pt] font-bold text-[#0F172A] mb-3 uppercase">
-          Pengesahan Dokumen
-        </div>
+      {/* SIGNATURE BLOCK */}
+      <div className="print-avoid-break pt-2">
         <table className="w-full text-[9.5pt]">
           <tbody>
             <tr>
-              <td className="w-1/2 text-center align-top px-4">
-                <div>{approval.left.label}</div>
-                <div className="h-16" />
-                <div className="font-bold underline">{approval.left.name}</div>
-                <div className="text-[8.5pt] text-[#475569]">
-                  {approval.left.role}
-                </div>
-              </td>
-              <td className="w-1/2 text-center align-top px-4">
-                <div>{approval.right.label}</div>
-                <div className="h-16" />
-                <div className="font-bold underline">{approval.right.name}</div>
-                <div className="text-[8.5pt] text-[#475569]">
-                  {approval.right.role}
-                </div>
-              </td>
+              <td className="w-[42%] text-center">{approval.left.label}</td>
+              <td className="w-[16%]" />
+              <td className="w-[42%] text-center">{approval.right.label}</td>
+            </tr>
+            <tr>
+              <td className="text-center italic">{approval.left.role}</td>
+              <td />
+              <td className="text-center italic">{approval.right.role}</td>
+            </tr>
+            <tr>
+              <td className="h-16" />
+              <td />
+              <td className="h-16" />
+            </tr>
+            <tr>
+              <td className="text-center">{approval.left.name}</td>
+              <td />
+              <td className="text-center">{approval.right.name}</td>
             </tr>
           </tbody>
         </table>

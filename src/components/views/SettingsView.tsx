@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { Settings, ShieldCheck, KeyRound, Type } from "lucide-react";
 import type { AppSettings } from "@/types/jobdesk";
+import { DEFAULT_GEMINI_MODEL } from "@/lib/constants";
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -11,32 +11,21 @@ interface SettingsViewProps {
 
 export function SettingsView({ settings, onChange }: SettingsViewProps) {
   return (
-    <div className="space-y-5">
+    <div className="max-w-3xl mx-auto space-y-5">
       <div>
-        <h1 className="text-[26px] font-bold tracking-tight text-white">
-          Settings
+        <h1 className="text-[20px] font-semibold tracking-tight text-slate-900">
+          Pengaturan
         </h1>
-        <p className="text-[13.5px] text-[#94A3B8] mt-1">
-          Preferensi standar formatting OD, font ekspor dokumen, dan informasi koneksi Gemini API.
+        <p className="text-[13px] text-slate-500 mt-0.5">
+          Konfigurasi standar penulisan OD, jenis huruf ekspor dokumen, dan koneksi Gemini API.
         </p>
       </div>
 
-      <section className="glass-card rounded-[20px] p-5 space-y-4">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center text-[#4F8CFF]">
-            <ShieldCheck className="w-4 h-4" />
-          </div>
-          <div>
-            <h2 className="text-[14px] font-semibold text-white">
-              Standar Baku Organization Development
-            </h2>
-            <p className="text-[11.5px] text-[#94A3B8]">
-              Otomatis memverifikasi poin wajib hasil generate Gemini API
-            </p>
-          </div>
-        </div>
-
-        <label className="flex items-start gap-3 cursor-pointer p-3 rounded-xl bg-white/[0.03] border border-white/10">
+      <section className="ui-card rounded-lg p-5 space-y-3">
+        <h2 className="text-[13.5px] font-semibold text-slate-900">
+          Validasi Standar Perusahaan
+        </h2>
+        <label className="flex items-start gap-3 cursor-pointer">
           <input
             type="checkbox"
             checked={settings.enforceStandardClosingPoints}
@@ -46,38 +35,27 @@ export function SettingsView({ settings, onChange }: SettingsViewProps) {
                 enforceStandardClosingPoints: e.target.checked,
               })
             }
-            className="mt-0.5 accent-[#3B82F6] w-4 h-4"
+            className="mt-1 accent-[#1D4ED8] w-4 h-4"
           />
           <div>
-            <div className="text-[13px] font-medium text-white">
-              Wajibkan poin penutup baku, LPJ mingguan, & Ms. Office
+            <div className="text-[13px] font-medium text-slate-900">
+              Wajibkan poin baku penutup, LPJ mingguan, dan Ms. Office
             </div>
-            <div className="text-[11.5px] text-[#94A3B8] mt-0.5 leading-relaxed">
-              Memastikan 3 poin penutup pada Tugas Utama, poin LPJ pada Laporan, standar &ldquo;Sehat jasmani dan rohani&rdquo;, dan hard skill Ms. Office selalu tercantum rapi.
-            </div>
+            <p className="text-[12px] text-slate-500 mt-0.5 leading-relaxed">
+              Otomatis menjaga 3 poin baku Tugas Utama, poin Laporan Pertanggung Jawaban (LPJ) mingguan, standar &ldquo;Sehat jasmani dan rohani&rdquo;, serta Hard Skill Ms. Office.
+            </p>
           </div>
         </label>
       </section>
 
-      <section className="glass-card rounded-[20px] p-5 space-y-4">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center text-[#4F8CFF]">
-            <Type className="w-4 h-4" />
-          </div>
-          <div>
-            <h2 className="text-[14px] font-semibold text-white">
-              Format Ekspor Dokumen Resmi
-            </h2>
-            <p className="text-[11.5px] text-[#94A3B8]">
-              Berlaku untuk unduhan .docx dan Print / Save PDF (A4 latar putih)
-            </p>
-          </div>
-        </div>
-
+      <section className="ui-card rounded-lg p-5 space-y-3">
+        <h2 className="text-[13.5px] font-semibold text-slate-900">
+          Tipografi Ekspor Dokumen A4
+        </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
-              Font Dokumen Resmi
+            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+              Font Dokumen (.docx & Print PDF)
             </label>
             <select
               value={settings.exportFont}
@@ -87,22 +65,16 @@ export function SettingsView({ settings, onChange }: SettingsViewProps) {
                   exportFont: e.target.value as AppSettings["exportFont"],
                 })
               }
-              className="glass-input w-full h-10 rounded-xl px-3.5 text-[13px]"
+              className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
             >
-              <option value="Arial" className="bg-[#0E152B] text-white">
-                Arial (Direkomendasikan)
-              </option>
-              <option value="Calibri" className="bg-[#0E152B] text-white">
-                Calibri
-              </option>
-              <option value="Times New Roman" className="bg-[#0E152B] text-white">
-                Times New Roman
-              </option>
+              <option value="Arial">Arial (Sesuai Template)</option>
+              <option value="Calibri">Calibri</option>
+              <option value="Times New Roman">Times New Roman</option>
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
-              Default Badan Usaha
+            <label className="block text-[12px] font-medium text-slate-700 mb-1">
+              Badan Usaha Default
             </label>
             <input
               type="text"
@@ -110,41 +82,27 @@ export function SettingsView({ settings, onChange }: SettingsViewProps) {
               onChange={(e) =>
                 onChange({ ...settings, defaultBadanUsaha: e.target.value })
               }
-              className="glass-input w-full h-10 rounded-xl px-3.5 text-[13px]"
+              className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
             />
           </div>
         </div>
       </section>
 
-      <section className="glass-card rounded-[20px] p-5 space-y-2.5">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center text-[#4F8CFF]">
-            <KeyRound className="w-4 h-4" />
-          </div>
-          <div>
-            <h2 className="text-[14px] font-semibold text-white">
-              Konfigurasi Gemini API (Server-Side)
-            </h2>
-            <p className="text-[11.5px] text-[#94A3B8]">
-              API key disimpan aman di server, tidak pernah terekspos ke browser
-            </p>
-          </div>
-        </div>
-        <div className="rounded-xl bg-slate-950/50 border border-white/10 p-3.5 text-[12px] text-slate-300 leading-relaxed space-y-1.5">
-          <p>
-            1. Tambahkan <code className="text-blue-300">GEMINI_API_KEY</code> pada file{" "}
-            <code className="text-blue-300">.env.local</code> (lokal) atau pada{" "}
-            <strong>Project Settings → Environment Variables</strong> di Vercel.
-          </p>
-          <p>
-            2. Secara opsional, atur <code className="text-blue-300">GEMINI_MODEL</code> (default:{" "}
-            <code className="text-blue-300">gemini-2.5-flash</code>).
-          </p>
-        </div>
-        <div className="flex items-center gap-2 text-[11.5px] text-[#94A3B8] pt-1">
-          <Settings className="w-3.5 h-3.5" />
-          <span>Data riwayat, template, dan pengesahan tersimpan lokal di perangkat ini.</span>
-        </div>
+      <section className="ui-card rounded-lg p-5 space-y-2">
+        <h2 className="text-[13.5px] font-semibold text-slate-900">
+          Konfigurasi Gemini API (Server-Side)
+        </h2>
+        <p className="text-[12.5px] text-slate-600 leading-relaxed">
+          Atur variabel berikut di <code className="px-1 py-0.5 rounded bg-slate-100 text-slate-800 text-[12px]">.env.local</code> atau <strong>Vercel → Settings → Environment Variables</strong>:
+        </p>
+        <ul className="text-[12.5px] text-slate-600 space-y-1 pl-4 list-disc">
+          <li>
+            <code className="text-slate-900 font-medium">GEMINI_API_KEY</code> — API key dari Google AI Studio.
+          </li>
+          <li>
+            <code className="text-slate-900 font-medium">GEMINI_MODEL</code> — Opsional (default saat ini: <code className="text-slate-900">{DEFAULT_GEMINI_MODEL}</code>).
+          </li>
+        </ul>
       </section>
     </div>
   );

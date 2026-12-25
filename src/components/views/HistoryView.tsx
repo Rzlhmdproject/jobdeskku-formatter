@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FileText, Trash2, ArrowUpRight, Clock } from "lucide-react";
+import { FileText, Trash2, ArrowUpRight } from "lucide-react";
 import type { HistoryItem } from "@/types/jobdesk";
 
 interface HistoryViewProps {
@@ -18,21 +18,21 @@ export function HistoryView({
   onClearAll,
 }: HistoryViewProps) {
   return (
-    <div className="space-y-4">
+    <div className="max-w-4xl mx-auto space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-bold tracking-tight text-white">
+          <h1 className="text-[20px] font-semibold tracking-tight text-slate-900">
             Riwayat Dokumen
           </h1>
-          <p className="text-[13.5px] text-[#94A3B8] mt-1">
-            Dokumen yang pernah Anda susun tersimpan secara lokal di browser.
+          <p className="text-[13px] text-slate-500 mt-0.5">
+            Dokumen yang pernah Anda susun tersimpan secara lokal di browser ini.
           </p>
         </div>
         {items.length > 0 && (
           <button
             type="button"
             onClick={onClearAll}
-            className="px-4 h-9 rounded-full text-[12px] font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/25 transition-colors"
+            className="btn-secondary h-8 px-3 rounded-md text-[12px] font-medium text-rose-700 border-rose-200 hover:bg-rose-50"
           >
             Hapus Semua
           </button>
@@ -40,87 +40,73 @@ export function HistoryView({
       </div>
 
       {items.length === 0 ? (
-        <div className="glass-card rounded-[24px] p-12 text-center">
-          <Clock className="w-8 h-8 text-slate-400 mx-auto mb-3" />
-          <h3 className="text-[16px] font-semibold text-white">
+        <div className="ui-card rounded-lg p-12 text-center">
+          <FileText className="w-7 h-7 text-slate-400 mx-auto mb-2.5" />
+          <h3 className="text-[14px] font-semibold text-slate-900">
             Belum ada riwayat dokumen
           </h3>
-          <p className="text-[13px] text-[#94A3B8] mt-1">
-            Setiap dokumen yang Anda generate atau simpan akan otomatis muncul di sini.
+          <p className="text-[12.5px] text-slate-500 mt-1">
+            Setiap dokumen yang Anda generate atau simpan akan otomatis tercatat di sini.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {items.map((item) => (
-            <div
-              key={item.id}
-              className="glass-card rounded-[20px] p-4 flex flex-col justify-between gap-3 hover:border-blue-400/35 transition-colors"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center shrink-0">
-                      <FileText className="w-4 h-4 text-[#4F8CFF]" />
+        <div className="ui-card rounded-lg overflow-hidden">
+          <table className="w-full text-left border-collapse text-[13px]">
+            <thead>
+              <tr className="bg-slate-50 border-b border-[#E4E6EB] text-[11.5px] font-semibold text-slate-600 uppercase tracking-wide">
+                <th className="py-2.5 px-4">Posisi</th>
+                <th className="py-2.5 px-4 hidden sm:table-cell">Nomor</th>
+                <th className="py-2.5 px-4 hidden md:table-cell">Badan Usaha</th>
+                <th className="py-2.5 px-4 hidden sm:table-cell">Diperbarui</th>
+                <th className="py-2.5 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {items.map((item) => (
+                <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
+                  <td className="py-3 px-4 font-medium text-slate-900">
+                    {item.metadata.namaPosisi || "Tanpa Nama Posisi"}
+                    <div className="text-[11px] font-normal text-slate-500">
+                      {item.metadata.levelJabatan}
                     </div>
-                    <div className="min-w-0">
-                      <h3 className="text-[14px] font-semibold text-white truncate">
-                        {item.metadata.namaPosisi || "Tanpa Nama Posisi"}
-                      </h3>
-                      <p className="text-[11.5px] text-[#94A3B8] truncate">
-                        {item.metadata.badanUsaha || "-"}
-                      </p>
+                  </td>
+                  <td className="py-3 px-4 text-slate-600 hidden sm:table-cell tabular-nums">
+                    {item.metadata.nomorDokumen || "-"}
+                  </td>
+                  <td className="py-3 px-4 text-slate-600 hidden md:table-cell">
+                    {item.metadata.badanUsaha || "-"}
+                  </td>
+                  <td className="py-3 px-4 text-slate-500 text-[12px] hidden sm:table-cell tabular-nums">
+                    {new Date(item.updatedAt).toLocaleDateString("id-ID", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </td>
+                  <td className="py-3 px-4 text-right">
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onDelete(item.id)}
+                        className="p-1.5 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                        aria-label="Hapus riwayat"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpen(item)}
+                        className="btn-secondary h-7 px-2.5 rounded text-[12px] font-medium inline-flex items-center gap-1"
+                      >
+                        Buka
+                        <ArrowUpRight className="w-3 h-3" />
+                      </button>
                     </div>
-                  </div>
-                  <span className="px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-white/10 text-slate-200 whitespace-nowrap">
-                    {item.metadata.levelJabatan === "Leader ke atas"
-                      ? "Leader"
-                      : "Staff"}
-                  </span>
-                </div>
-
-                <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-[#94A3B8]">
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/10">
-                    No: {item.metadata.nomorDokumen || "-"}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/10">
-                    {item.data.tugas_utama.length} Tugas •{" "}
-                    {item.data.administrasi.length} Admin •{" "}
-                    {item.data.laporan.length} Laporan
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-2 border-t border-white/10">
-                <span className="text-[11px] text-slate-400">
-                  {new Date(item.updatedAt).toLocaleString("id-ID", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => onDelete(item.id)}
-                    className="p-2 rounded-full text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
-                    aria-label="Hapus riwayat"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpen(item)}
-                    className="inline-flex items-center gap-1 px-3 h-8 rounded-full text-[12px] font-medium bg-blue-500/20 hover:bg-blue-500/30 text-blue-100 border border-blue-400/30 transition-colors"
-                  >
-                    Buka
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

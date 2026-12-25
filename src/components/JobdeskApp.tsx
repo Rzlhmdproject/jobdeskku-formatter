@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { Menu, Sparkles, Save, Briefcase, ChevronRight } from "lucide-react";
+import { Menu, Download, Printer, Save, Loader2 } from "lucide-react";
 import { Sidebar } from "@/components/Sidebar";
-import { MetadataBar } from "@/components/MetadataBar";
 import { DocumentPreview } from "@/components/DocumentPreview";
 import { UtilityPanel } from "@/components/UtilityPanel";
 import { PrintDocument } from "@/components/PrintDocument";
@@ -44,14 +43,6 @@ import type {
   NavSection,
 } from "@/types/jobdesk";
 
-function formatTodayIndonesian(): string {
-  return new Date().toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
 export function JobdeskApp() {
   const [activeNav, setActiveNav] = useState<NavSection>("dashboard");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -66,7 +57,6 @@ export function JobdeskApp() {
   const [templates, setTemplates] = useState<CompanyTemplate[]>([]);
   const [approval, setApproval] = useState<ApprovalConfig>(DEFAULT_APPROVAL_CONFIG);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
-  const [todayLabel, setTodayLabel] = useState("");
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -84,12 +74,10 @@ export function JobdeskApp() {
   );
 
   useEffect(() => {
-    setTodayLabel(formatTodayIndonesian());
     setHistory(loadHistory());
     setTemplates(loadTemplates());
     setApproval(loadApprovalConfig());
-    const savedSettings = loadSettings();
-    setSettings(savedSettings);
+    setSettings(loadSettings());
   }, []);
 
   const handleSaveHistory = (
@@ -139,19 +127,19 @@ export function JobdeskApp() {
     setActiveNav("dashboard");
     notify(
       "info",
-      "Contoh data E-Commerce Manager berhasil dimuat. Anda dapat langsung mengedit, export DOCX, atau uji Generate AI."
+      "Contoh E-Commerce Manager dimuat. Anda bisa langsung mengedit atau mengunduh DOCX."
     );
   };
 
   const handleGenerate = async () => {
     if (!metadata.namaPosisi.trim()) {
-      notify("error", "Harap isi Nama Posisi terlebih dahulu.");
+      notify("error", "Harap isi Nama Posisi pada panel kanan terlebih dahulu.");
       return;
     }
     if (!rawText.trim()) {
       notify(
         "error",
-        "Unggah file mentah (.docx/.pdf/.txt), tempel teks manual, atau klik \"Isi Contoh\"."
+        "Unggah file mentah (.docx/.pdf/.txt), tempel teks, atau klik Isi Contoh."
       );
       return;
     }
@@ -185,7 +173,7 @@ export function JobdeskApp() {
       handleSaveHistory(payload.data, metadata, notes);
       notify(
         "success",
-        `Jobdesk berhasil disusun (${payload.model || "Gemini API"}) dan disimpan ke Riwayat.`
+        `Dokumen berhasil disusun (${payload.model || "Gemini API"}) dan disimpan ke Riwayat.`
       );
     } catch (error) {
       const msg =
@@ -198,28 +186,31 @@ export function JobdeskApp() {
     }
   };
 
-  const handleExportDocx = async () => {
-    if (!jobdesk) return;
-    setIsExporting(true);
-    try {
-      const syncedData: JobdeskData = {
+  const syncedJobdesk: JobdeskData | null = jobdesk
+    ? {
         ...jobdesk,
         identitas: {
           ...jobdesk.identitas,
           badan_usaha: metadata.badanUsaha || jobdesk.identitas.badan_usaha,
           nomor_dokumen: metadata.nomorDokumen || jobdesk.identitas.nomor_dokumen,
         },
-      };
+      }
+    : null;
+
+  const handleExportDocx = async () => {
+    if (!syncedJobdesk) return;
+    setIsExporting(true);
+    try {
       await exportJobdeskToDocx({
-        data: syncedData,
-        levelJabatan: metadata.levelJabatan,
+        data: syncedJobdesk,
+        metadata,
         approval,
         font: settings.exportFont,
       });
-      notify("success", "Dokumen .docx resmi berformat A4 berhasil diunduh.");
+      notify("success", "File .docx sesuai template perusahaan berhasil diunduh.");
     } catch (error) {
       const msg =
-        error instanceof Error ? error.message : "Gagal mengekspor dokumen .docx.";
+        error instanceof Error ? error.message : "Gagal mengekspor .docx.";
       notify("error", msg);
     } finally {
       setIsExporting(false);
@@ -227,21 +218,21 @@ export function JobdeskApp() {
   };
 
   const handlePrintPdf = () => {
-    if (!jobdesk) return;
+    if (!syncedJobdesk) return;
     window.print();
   };
 
   const handleManualSaveHistory = () => {
     if (!jobdesk) return;
     handleSaveHistory(jobdesk, metadata, notes);
-    notify("success", "Perubahan dokumen berhasil disimpan ke Riwayat lokal.");
+    notify("success", "Perubahan disimpan ke Riwayat lokal.");
   };
 
   const handleApplyTemplate = (tpl: CompanyTemplate) => {
     setMetadata((prev) => ({
       ...prev,
       badanUsaha: tpl.namaBadanUsaha,
-      nomorDokumen: `${tpl.prefixNomor}001`,
+      nomorDokumen: `${tpl.prefixNomor}2026`,
     }));
     setNotes((prev) => ({
       ...prev,
@@ -249,7 +240,7 @@ export function JobdeskApp() {
       atasanLangsung: tpl.defaultAtasan,
     }));
     setActiveNav("dashboard");
-    notify("success", `Template "${tpl.namaBadanUsaha}" diterapkan ke editor.`);
+    notify("success", `Template "${tpl.namaBadanUsaha}" diterapkan.`);
   };
 
   const handleApprovalChange = (next: ApprovalConfig) => {
@@ -267,21 +258,10 @@ export function JobdeskApp() {
     saveTemplates(items);
   };
 
-  const syncedJobdeskForPrint: JobdeskData | null = jobdesk
-    ? {
-        ...jobdesk,
-        identitas: {
-          ...jobdesk.identitas,
-          badan_usaha: metadata.badanUsaha || jobdesk.identitas.badan_usaha,
-          nomor_dokumen: metadata.nomorDokumen || jobdesk.identitas.nomor_dokumen,
-        },
-      }
-    : null;
-
   return (
     <>
-      <div className="no-print min-h-screen flex flex-col lg:flex-row">
-        {/* Left Sidebar */}
+      <div className="no-print min-h-screen flex flex-col lg:flex-row bg-[#F4F5F7]">
+        {/* Left Navigation Rail */}
         <Sidebar
           active={activeNav}
           onSelect={setActiveNav}
@@ -290,166 +270,172 @@ export function JobdeskApp() {
           onCloseMobile={() => setMobileMenuOpen(false)}
         />
 
-        {/* Mobile Header */}
-        <div className="lg:hidden flex items-center justify-between px-4 pt-3 pb-1">
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            className="glass-card h-10 px-3 rounded-xl flex items-center gap-2 text-sm text-white"
-          >
-            <Menu className="w-4 h-4" />
-            <span>Menu</span>
-          </button>
-          <div className="text-[14px] font-bold text-white flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-[#4F8CFF]" />
-            <span>Jobdeskku</span>
-          </div>
-        </div>
-
-        {/* Center Main Workspace */}
-        <main className="flex-1 min-w-0 p-3 lg:py-4 lg:px-4">
-          {activeNav === "dashboard" && (
-            <div className="space-y-4">
-              {/* Breadcrumb */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                <div className="flex items-center gap-1.5 text-[12px] text-[#94A3B8]">
-                  <span className="hover:text-white transition-colors">Home</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
-                  <span className="text-blue-300 font-medium">Buat Jobdesk</span>
-                  {todayLabel && (
-                    <>
-                      <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
-                      <span>{todayLabel}</span>
-                    </>
-                  )}
+        {/* Center Area + Top Action Bar */}
+        <div className="flex-1 min-w-0 flex flex-col">
+          {/* Top Enterprise Toolbar */}
+          <header className="h-14 bg-white border-b border-[#E4E6EB] px-4 flex items-center justify-between gap-3 sticky top-0 z-20">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                className="lg:hidden p-1.5 rounded-md text-slate-600 hover:bg-slate-100"
+                aria-label="Buka menu"
+              >
+                <Menu className="w-4 h-4" />
+              </button>
+              <div className="min-w-0">
+                <div className="text-[13.5px] font-semibold text-slate-900 truncate">
+                  {activeNav === "dashboard"
+                    ? metadata.namaPosisi || "Dokumen Deskripsi Jabatan Baru"
+                    : activeNav === "history"
+                      ? "Riwayat Dokumen"
+                      : activeNav === "templates"
+                        ? "Template Perusahaan"
+                        : activeNav === "approval"
+                          ? "Pengesahan"
+                          : "Pengaturan"}
                 </div>
+                {activeNav === "dashboard" && (
+                  <div className="text-[11px] text-slate-500 truncate">
+                    {metadata.badanUsaha || "Belum ada badan usaha"} •{" "}
+                    {metadata.nomorDokumen || "000/JD-..."}
+                  </div>
+                )}
+              </div>
+            </div>
 
-                <div className="flex items-center gap-2">
+            {activeNav === "dashboard" && (
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleLoadSample}
+                  className="btn-secondary h-8 px-3 rounded-md text-[12px] font-medium hidden sm:inline-flex items-center"
+                >
+                  Isi Contoh
+                </button>
+                {jobdesk && (
                   <button
                     type="button"
-                    onClick={handleLoadSample}
-                    className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[12px] font-medium bg-white/[0.06] hover:bg-blue-500/20 text-blue-200 border border-blue-400/25 transition-colors"
+                    onClick={handleManualSaveHistory}
+                    className="btn-secondary h-8 px-2.5 rounded-md text-[12px] font-medium inline-flex items-center gap-1.5"
+                    title="Simpan ke Riwayat"
                   >
-                    <Briefcase className="w-3.5 h-3.5" />
-                    Isi Contoh
+                    <Save className="w-3.5 h-3.5 text-slate-500" />
+                    <span className="hidden md:inline">Simpan</span>
                   </button>
-                  {jobdesk && (
-                    <button
-                      type="button"
-                      onClick={handleManualSaveHistory}
-                      className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[12px] font-medium bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 border border-white/15 transition-colors"
-                    >
-                      <Save className="w-3.5 h-3.5" />
-                      Simpan Riwayat
-                    </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handlePrintPdf}
+                  disabled={!jobdesk}
+                  className="btn-secondary h-8 px-3 rounded-md text-[12px] font-medium inline-flex items-center gap-1.5"
+                >
+                  <Printer className="w-3.5 h-3.5 text-slate-500" />
+                  <span className="hidden sm:inline">Print PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleExportDocx()}
+                  disabled={!jobdesk || isExporting}
+                  className="btn-primary h-8 px-3.5 rounded-md text-[12px] font-medium inline-flex items-center gap-1.5"
+                >
+                  {isExporting ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5" />
                   )}
-                </div>
+                  <span>Download .DOCX</span>
+                </button>
               </div>
+            )}
+          </header>
 
-              {/* Hero Title */}
-              <div className="px-1">
-                <h1 className="text-[28px] sm:text-[34px] font-extrabold tracking-tight text-white leading-tight">
-                  Susun Jobdesk{" "}
-                  <span className="bg-gradient-to-r from-[#4F8CFF] to-[#93C5FD] bg-clip-text text-transparent">
-                    Lebih Cepat!
-                  </span>
-                </h1>
-                <p className="text-[13.5px] sm:text-[14.5px] text-[#94A3B8] mt-1.5 max-w-2xl">
-                  Ubah catatan mentah Job Analysis menjadi Deskripsi Jabatan resmi standar perusahaan lengkap dengan inline editing, export DOCX vertical merge, dan Print PDF A4.
-                </p>
-              </div>
+          {/* Main Scrollable Workspace */}
+          <div className="flex-1 flex flex-col xl:flex-row min-w-0">
+            <main className="flex-1 min-w-0 p-4 sm:p-6 overflow-y-auto">
+              {activeNav === "dashboard" && (
+                <DocumentPreview
+                  data={jobdesk}
+                  metadata={metadata}
+                  approval={approval}
+                  font={settings.exportFont}
+                  onChange={setJobdesk}
+                  onLoadSample={handleLoadSample}
+                />
+              )}
 
-              {/* Pill Metadata Bar */}
-              <MetadataBar
+              {activeNav === "history" && (
+                <HistoryView
+                  items={history}
+                  onOpen={(item) => {
+                    setMetadata(item.metadata);
+                    setNotes(item.notes);
+                    setJobdesk(item.data);
+                    setActiveNav("dashboard");
+                    notify("info", `Dokumen "${item.metadata.namaPosisi}" dibuka.`);
+                  }}
+                  onDelete={(id) => {
+                    const next = history.filter((h) => h.id !== id);
+                    setHistory(next);
+                    saveHistory(next);
+                    notify("info", "Dokumen dihapus dari riwayat.");
+                  }}
+                  onClearAll={() => {
+                    setHistory([]);
+                    saveHistory([]);
+                    notify("info", "Semua riwayat telah dihapus.");
+                  }}
+                />
+              )}
+
+              {activeNav === "templates" && (
+                <TemplatesView
+                  templates={templates}
+                  onSaveTemplates={handleTemplatesChange}
+                  onApplyTemplate={handleApplyTemplate}
+                />
+              )}
+
+              {activeNav === "approval" && (
+                <ApprovalView
+                  approval={approval}
+                  onChange={handleApprovalChange}
+                  onReset={() => {
+                    handleApprovalChange(DEFAULT_APPROVAL_CONFIG);
+                    notify("info", "Penanda tangan dikembalikan ke default.");
+                  }}
+                />
+              )}
+
+              {activeNav === "settings" && (
+                <SettingsView settings={settings} onChange={handleSettingsChange} />
+              )}
+            </main>
+
+            {activeNav === "dashboard" && (
+              <UtilityPanel
                 metadata={metadata}
-                onChange={setMetadata}
+                onMetadataChange={setMetadata}
+                notes={notes}
+                onNotesChange={setNotes}
+                rawText={rawText}
+                onRawTextChange={setRawText}
+                uploadedFileName={uploadedFileName}
+                onUploadedFileNameChange={setUploadedFileName}
+                jobdesk={jobdesk}
                 onGenerate={() => void handleGenerate()}
                 isGenerating={isGenerating}
+                onNotify={notify}
               />
-
-              {/* Stacked Inline-Edit Cards */}
-              <DocumentPreview
-                data={jobdesk}
-                levelJabatan={metadata.levelJabatan}
-                onChange={setJobdesk}
-                onLoadSample={handleLoadSample}
-              />
-            </div>
-          )}
-
-          {activeNav === "history" && (
-            <HistoryView
-              items={history}
-              onOpen={(item) => {
-                setMetadata(item.metadata);
-                setNotes(item.notes);
-                setJobdesk(item.data);
-                setActiveNav("dashboard");
-                notify("info", `Dokumen "${item.metadata.namaPosisi}" dibuka.`);
-              }}
-              onDelete={(id) => {
-                const next = history.filter((h) => h.id !== id);
-                setHistory(next);
-                saveHistory(next);
-                notify("info", "Dokumen dihapus dari riwayat.");
-              }}
-              onClearAll={() => {
-                setHistory([]);
-                saveHistory([]);
-                notify("info", "Semua riwayat dokumen telah dihapus.");
-              }}
-            />
-          )}
-
-          {activeNav === "templates" && (
-            <TemplatesView
-              templates={templates}
-              onSaveTemplates={handleTemplatesChange}
-              onApplyTemplate={handleApplyTemplate}
-            />
-          )}
-
-          {activeNav === "approval" && (
-            <ApprovalView
-              approval={approval}
-              onChange={handleApprovalChange}
-              onReset={() => {
-                handleApprovalChange(DEFAULT_APPROVAL_CONFIG);
-                notify("info", "Penanda tangan dikembalikan ke default.");
-              }}
-            />
-          )}
-
-          {activeNav === "settings" && (
-            <SettingsView settings={settings} onChange={handleSettingsChange} />
-          )}
-        </main>
-
-        {/* Right Utility Panel (visible on Dashboard) */}
-        {activeNav === "dashboard" && (
-          <div className="p-3 lg:py-4 lg:pr-4 lg:pl-0">
-            <UtilityPanel
-              notes={notes}
-              onNotesChange={setNotes}
-              rawText={rawText}
-              onRawTextChange={setRawText}
-              uploadedFileName={uploadedFileName}
-              onUploadedFileNameChange={setUploadedFileName}
-              jobdesk={jobdesk}
-              levelJabatan={metadata.levelJabatan}
-              onExportDocx={() => void handleExportDocx()}
-              onPrintPdf={handlePrintPdf}
-              isExporting={isExporting}
-              onNotify={notify}
-            />
+            )}
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Formal A4 White Print View (only visible when printing) */}
+      {/* Formal A4 White Print View */}
       <PrintDocument
-        data={syncedJobdeskForPrint}
-        levelJabatan={metadata.levelJabatan}
+        data={syncedJobdesk}
+        metadata={metadata}
         approval={approval}
         font={settings.exportFont}
       />

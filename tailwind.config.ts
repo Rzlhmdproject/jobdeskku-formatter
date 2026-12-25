@@ -9,30 +9,25 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-plus-jakarta)", "var(--font-inter)", "system-ui", "sans-serif"],
-        inter: ["var(--font-inter)", "system-ui", "sans-serif"],
+        sans: ["var(--font-inter)", "system-ui", "-apple-system", "sans-serif"],
       },
       colors: {
-        navy: {
-          950: "#0B1020",
-          900: "#0E152B",
-          800: "#111936",
-          700: "#172247",
+        ink: {
+          DEFAULT: "#0F172A",
+          secondary: "#475569",
+          muted: "#64748B",
         },
-        electric: {
-          DEFAULT: "#3B82F6",
-          light: "#4F8CFF",
-          glow: "rgba(59, 130, 246, 0.35)",
+        canvas: "#F4F5F7",
+        line: "#E4E6EB",
+        brand: {
+          DEFAULT: "#1D4ED8",
+          hover: "#1E40AF",
+          subtle: "#EFF6FF",
         },
-      },
-      borderRadius: {
-        glass: "20px",
-        card: "16px",
       },
       boxShadow: {
-        glow: "0 0 24px -4px rgba(59, 130, 246, 0.45), 0 0 8px -2px rgba(79, 140, 255, 0.3)",
-        "glow-sm": "0 0 14px -3px rgba(59, 130, 246, 0.35)",
-        glass: "0 8px 32px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
+        sheet: "0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.08)",
+        panel: "0 1px 2px rgba(15, 23, 42, 0.04)",
       },
     },
   },

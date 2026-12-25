@@ -1,19 +1,12 @@
 "use client";
 
 import React from "react";
-import {
-  Briefcase,
-  ClipboardList,
-  FolderCheck,
-  FileBarChart2,
-  ShieldCheck,
-  Award,
-  Plus,
-  Trash2,
-  RotateCcw,
-  Sparkles,
-} from "lucide-react";
-import type { JobdeskData, LevelJabatan } from "@/types/jobdesk";
+import { Plus, Trash2, FileText, RotateCcw } from "lucide-react";
+import type {
+  ApprovalConfig,
+  JobdeskData,
+  JobdeskMetadata,
+} from "@/types/jobdesk";
 import {
   STANDARD_HARD_SKILL_MS_OFFICE,
   STANDARD_TUGAS_UTAMA_CLOSING,
@@ -22,156 +15,55 @@ import {
 
 interface DocumentPreviewProps {
   data: JobdeskData | null;
-  levelJabatan: LevelJabatan;
+  metadata: JobdeskMetadata;
+  approval: ApprovalConfig;
+  font?: "Arial" | "Calibri" | "Times New Roman";
   onChange: (next: JobdeskData) => void;
   onLoadSample: () => void;
 }
 
-interface EditableListCardProps {
-  title: string;
-  badge: string;
-  icon: React.ReactNode;
-  items: string[];
-  placeholder: string;
-  onItemsChange: (items: string[]) => void;
-  onRestoreStandards?: () => void;
-  restoreLabel?: string;
-}
-
-function EditableListCard({
-  title,
-  badge,
-  icon,
-  items,
-  placeholder,
-  onItemsChange,
-  onRestoreStandards,
-  restoreLabel,
-}: EditableListCardProps) {
-  const updateItem = (idx: number, value: string) => {
-    const next = [...items];
-    next[idx] = value;
-    onItemsChange(next);
-  };
-
-  const removeItem = (idx: number) => {
-    onItemsChange(items.filter((_, i) => i !== idx));
-  };
-
-  const addItem = () => {
-    onItemsChange([...items, ""]);
-  };
-
-  return (
-    <section className="glass-card rounded-[20px] p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center text-[#4F8CFF]">
-            {icon}
-          </div>
-          <div>
-            <h3 className="text-[14.5px] font-semibold text-white leading-tight">
-              {title}
-            </h3>
-            <p className="text-[11px] text-[#94A3B8]">
-              Klik langsung pada teks untuk mengedit
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          {onRestoreStandards && (
-            <button
-              type="button"
-              onClick={onRestoreStandards}
-              className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-blue-200 border border-white/10 transition-colors"
-              title={restoreLabel}
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>{restoreLabel || "Poin Baku"}</span>
-            </button>
-          )}
-          <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-200 border border-blue-400/25">
-            {badge}
-          </span>
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        {items.length === 0 ? (
-          <p className="text-[12.5px] text-slate-400 italic py-2">
-            Belum ada poin. Klik tombol tambah di bawah untuk menambahkan.
-          </p>
-        ) : (
-          items.map((item, idx) => (
-            <div
-              key={`${title}-${idx}`}
-              className="group flex items-start gap-2.5 rounded-xl bg-slate-950/30 hover:bg-slate-950/45 border border-white/[0.07] focus-within:border-[#4F8CFF]/60 p-2 transition-colors"
-            >
-              <span className="w-6 h-6 mt-1 rounded-lg bg-white/[0.06] text-[11px] font-semibold text-slate-300 flex items-center justify-center shrink-0">
-                {idx + 1}
-              </span>
-              <textarea
-                rows={item.length > 105 ? 2 : 1}
-                value={item}
-                onChange={(e) => updateItem(idx, e.target.value)}
-                placeholder={placeholder}
-                className="flex-1 bg-transparent text-[13px] leading-relaxed text-[#F8FAFC] placeholder:text-slate-500 focus:outline-none resize-y min-h-[28px] py-0.5"
-              />
-              <button
-                type="button"
-                onClick={() => removeItem(idx)}
-                className="opacity-60 group-hover:opacity-100 p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all shrink-0"
-                aria-label={`Hapus poin ${idx + 1}`}
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ))
-        )}
-      </div>
-
-      <button
-        type="button"
-        onClick={addItem}
-        className="mt-3 inline-flex items-center gap-1.5 px-3.5 h-8 rounded-full text-[12px] font-medium bg-white/[0.06] hover:bg-blue-500/20 text-slate-200 hover:text-white border border-white/10 hover:border-blue-400/35 transition-colors"
-      >
-        <Plus className="w-3.5 h-3.5" />
-        Tambah Poin
-      </button>
-    </section>
-  );
-}
-
 export function DocumentPreview({
   data,
-  levelJabatan,
+  metadata,
+  approval,
+  font = "Arial",
   onChange,
   onLoadSample,
 }: DocumentPreviewProps) {
   if (!data) {
     return (
-      <div className="glass-card rounded-[24px] p-10 text-center flex flex-col items-center justify-center min-h-[360px]">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/25 to-blue-400/10 border border-blue-400/30 flex items-center justify-center mb-4 shadow-glow-sm">
-          <Sparkles className="w-6 h-6 text-[#4F8CFF]" />
+      <div className="max-w-[794px] mx-auto bg-white border border-[#E4E6EB] rounded-lg shadow-panel px-8 py-20 text-center">
+        <div className="w-11 h-11 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center mx-auto mb-4">
+          <FileText className="w-5 h-5 text-slate-500" />
         </div>
-        <h3 className="text-[18px] font-semibold text-white">
-          Belum Ada Dokumen yang Disusun
-        </h3>
-        <p className="text-[13.5px] text-[#94A3B8] max-w-md mt-2 leading-relaxed">
-          Lengkapi metadata di atas, unggah file mentah (.docx/.pdf/.txt) atau tempel teks di panel kanan, lalu tekan{" "}
-          <span className="text-white font-medium">Generate Dokumen</span>.
+        <h2 className="text-[16px] font-semibold text-slate-900">
+          Dokumen Deskripsi Jabatan masih kosong
+        </h2>
+        <p className="text-[13.5px] text-slate-500 max-w-md mx-auto mt-1.5 leading-relaxed">
+          Isi metadata posisi dan unggah file mentah Job Analysis di panel kanan, lalu tekan{" "}
+          <span className="font-medium text-slate-800">Generate Dokumen</span>.
         </p>
-        <button
-          type="button"
-          onClick={onLoadSample}
-          className="mt-5 inline-flex items-center gap-2 px-5 h-10 rounded-full text-[13px] font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition-colors"
-        >
-          <Briefcase className="w-4 h-4 text-[#4F8CFF]" />
-          Isi Contoh (E-Commerce Manager)
-        </button>
+        <div className="mt-6 flex items-center justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={onLoadSample}
+            className="btn-secondary h-9 px-4 rounded-md text-[13px] font-medium"
+          >
+            Muat Contoh E-Commerce Manager
+          </button>
+        </div>
       </div>
     );
   }
+
+  const isLeader = metadata.levelJabatan === "Leader ke atas";
+  const qualLetter = isLeader ? "E" : "D";
+  const fontFamily =
+    font === "Times New Roman"
+      ? '"Times New Roman", Times, serif'
+      : font === "Calibri"
+        ? 'Calibri, "Segoe UI", Arial, sans-serif'
+        : "Arial, Helvetica, sans-serif";
 
   const updateIdentitas = (
     key: keyof JobdeskData["identitas"],
@@ -183,22 +75,35 @@ export function DocumentPreview({
     });
   };
 
-  const updateKualifikasi = <K extends keyof JobdeskData["kualifikasi"]>(
-    key: K,
-    value: JobdeskData["kualifikasi"][K]
+  const updateList = (
+    key: "tugas_utama" | "administrasi" | "laporan" | "wewenang",
+    index: number,
+    value: string
   ) => {
-    onChange({
-      ...data,
-      kualifikasi: { ...data.kualifikasi, [key]: value },
-    });
+    const next = [...data[key]];
+    next[index] = value;
+    onChange({ ...data, [key]: next });
+  };
+
+  const removeList = (
+    key: "tugas_utama" | "administrasi" | "laporan" | "wewenang",
+    index: number
+  ) => {
+    onChange({ ...data, [key]: data[key].filter((_, i) => i !== index) });
+  };
+
+  const addList = (
+    key: "tugas_utama" | "administrasi" | "laporan" | "wewenang"
+  ) => {
+    onChange({ ...data, [key]: [...data[key], ""] });
   };
 
   const restoreTugasStandards = () => {
-    const closingSet = new Set(
+    const set = new Set(
       STANDARD_TUGAS_UTAMA_CLOSING.map((s) => s.toLowerCase().replace(/\s+/g, " "))
     );
     const cleaned = data.tugas_utama.filter(
-      (item) => !closingSet.has(item.toLowerCase().replace(/\s+/g, " "))
+      (item) => !set.has(item.toLowerCase().replace(/\s+/g, " "))
     );
     onChange({
       ...data,
@@ -207,318 +112,681 @@ export function DocumentPreview({
   };
 
   const restoreLaporanStandard = () => {
-    const lpjRegex = /laporan pertanggungjawaban\s*\(lpj\)/i;
-    const cleaned = data.laporan.filter((item) => !lpjRegex.test(item));
+    const re = /laporan pertanggung\s*jawaban\s*\(lpj\)/i;
+    const cleaned = data.laporan.filter((item) => !re.test(item));
     onChange({
       ...data,
       laporan: [...cleaned, getStandardLpjClosing(data.identitas.atasan_langsung)],
     });
   };
 
-  const ensureMsOfficeSkill = () => {
+  const ensureMsOffice = () => {
     const exists = data.kualifikasi.hard_skill.some(
-      (s) => s.toLowerCase().includes("ms. office") || s.toLowerCase().includes("microsoft office")
+      (s) =>
+        s.toLowerCase().includes("ms. office") ||
+        s.toLowerCase().includes("microsoft office")
     );
     if (!exists) {
-      updateKualifikasi("hard_skill", [
-        STANDARD_HARD_SKILL_MS_OFFICE,
-        ...data.kualifikasi.hard_skill,
-      ]);
+      onChange({
+        ...data,
+        kualifikasi: {
+          ...data.kualifikasi,
+          hard_skill: [STANDARD_HARD_SKILL_MS_OFFICE, ...data.kualifikasi.hard_skill],
+        },
+      });
     }
   };
 
+  const tugasStart = 1;
+  const adminStart = tugasStart + Math.max(data.tugas_utama.length, 1);
+  const laporanStart = adminStart + Math.max(data.administrasi.length, 1);
+
   return (
-    <div className="flex flex-col gap-4">
-      {/* 1. Identitas Jabatan & Ringkasan Pekerjaan */}
-      <section className="glass-card rounded-[20px] p-5">
-        <div className="flex items-center gap-2.5 mb-4">
-          <div className="w-8 h-8 rounded-xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center text-[#4F8CFF]">
-            <Briefcase className="w-4 h-4" />
-          </div>
-          <div>
-            <h3 className="text-[14.5px] font-semibold text-white leading-tight">
-              Identitas Jabatan & Ringkasan Pekerjaan
-            </h3>
-            <p className="text-[11px] text-[#94A3B8]">
-              Header tabel dan paragraf ringkasan jabatan
-            </p>
-          </div>
+    <div className="max-w-[820px] mx-auto">
+      {/* Subtle editor hint */}
+      <div className="flex items-center justify-between mb-2.5 px-1 text-[12px] text-slate-500">
+        <span>
+          Pratinjau langsung sesuai template A4 — klik langsung pada teks untuk mengedit.
+        </span>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={restoreTugasStandards}
+            className="inline-flex items-center gap-1 hover:text-slate-900 transition-colors"
+            title="Pastikan 3 poin baku Tugas Utama terpasang"
+          >
+            <RotateCcw className="w-3 h-3" />
+            Poin Baku
+          </button>
+          <button
+            type="button"
+            onClick={restoreLaporanStandard}
+            className="inline-flex items-center gap-1 hover:text-slate-900 transition-colors"
+            title="Pastikan poin LPJ mingguan terpasang"
+          >
+            <RotateCcw className="w-3 h-3" />
+            LPJ Baku
+          </button>
         </div>
+      </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-          <div>
-            <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
-              Nama Jabatan
-            </label>
-            <input
-              type="text"
-              value={data.identitas.nama_jabatan}
-              onChange={(e) => updateIdentitas("nama_jabatan", e.target.value)}
-              className="glass-input w-full h-9 rounded-xl px-3 text-[13px] font-medium"
-            />
-          </div>
-          <div>
-            <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
-              Divisi
-            </label>
-            <input
-              type="text"
-              value={data.identitas.divisi}
-              onChange={(e) => updateIdentitas("divisi", e.target.value)}
-              className="glass-input w-full h-9 rounded-xl px-3 text-[13px]"
-            />
-          </div>
-          <div>
-            <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
-              Atasan Langsung
-            </label>
-            <input
-              type="text"
-              value={data.identitas.atasan_langsung}
-              onChange={(e) => updateIdentitas("atasan_langsung", e.target.value)}
-              className="glass-input w-full h-9 rounded-xl px-3 text-[13px]"
-            />
-          </div>
-          <div>
-            <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
-              Bawahan Langsung
-            </label>
-            <input
-              type="text"
-              value={data.identitas.bawahan_langsung}
-              onChange={(e) => updateIdentitas("bawahan_langsung", e.target.value)}
-              className="glass-input w-full h-9 rounded-xl px-3 text-[13px]"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
-            Ringkasan Pekerjaan (1 Paragraf Efektif)
-          </label>
-          <textarea
-            rows={3}
-            value={data.ringkasan_pekerjaan}
-            onChange={(e) =>
-              onChange({ ...data, ringkasan_pekerjaan: e.target.value })
-            }
-            className="glass-input w-full rounded-xl p-3 text-[13px] leading-relaxed resize-y"
-          />
-        </div>
-      </section>
-
-      {/* 2. Tugas Utama */}
-      <EditableListCard
-        title="Tugas Utama"
-        badge={`${data.tugas_utama.length} poin`}
-        icon={<ClipboardList className="w-4 h-4" />}
-        items={data.tugas_utama}
-        placeholder="Awali dengan kata kerja aktif operasional..."
-        onItemsChange={(items) => onChange({ ...data, tugas_utama: items })}
-        onRestoreStandards={restoreTugasStandards}
-        restoreLabel="Pastikan 3 Poin Baku"
-      />
-
-      {/* 3. Administrasi */}
-      <EditableListCard
-        title="Administrasi"
-        badge={`${data.administrasi.length} poin`}
-        icon={<FolderCheck className="w-4 h-4" />}
-        items={data.administrasi}
-        placeholder="Bertanggung jawab dalam..."
-        onItemsChange={(items) => onChange({ ...data, administrasi: items })}
-      />
-
-      {/* 4. Laporan */}
-      <EditableListCard
-        title="Laporan"
-        badge={`${data.laporan.length} poin`}
-        icon={<FileBarChart2 className="w-4 h-4" />}
-        items={data.laporan}
-        placeholder="Menyusun dan menyerahkan laporan..."
-        onItemsChange={(items) => onChange({ ...data, laporan: items })}
-        onRestoreStandards={restoreLaporanStandard}
-        restoreLabel="Pastikan LPJ Baku"
-      />
-
-      {/* 5. Wewenang (only for Leader ke atas) */}
-      {levelJabatan === "Leader ke atas" && (
-        <EditableListCard
-          title="Wewenang"
-          badge={`${data.wewenang.length} poin`}
-          icon={<ShieldCheck className="w-4 h-4" />}
-          items={data.wewenang}
-          placeholder="Hak mengambil keputusan atau persetujuan..."
-          onItemsChange={(items) => onChange({ ...data, wewenang: items })}
-        />
-      )}
-
-      {/* 6. Kualifikasi & Kompetensi */}
-      <section className="glass-card rounded-[20px] p-5">
-        <div className="flex items-center gap-2.5 mb-4">
-          <div className="w-8 h-8 rounded-xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center text-[#4F8CFF]">
-            <Award className="w-4 h-4" />
-          </div>
-          <div>
-            <h3 className="text-[14.5px] font-semibold text-white leading-tight">
-              Kualifikasi & Kompetensi
-            </h3>
-            <p className="text-[11px] text-[#94A3B8]">
-              Pendidikan, pengalaman, standar fisik/mental, soft & hard skill
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 mb-4">
-          <div>
-            <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
-              Pendidikan
-            </label>
-            <input
-              type="text"
-              value={data.kualifikasi.pendidikan}
-              onChange={(e) => updateKualifikasi("pendidikan", e.target.value)}
-              className="glass-input w-full h-9 rounded-xl px-3 text-[13px]"
-            />
-          </div>
-          <div>
-            <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
-              Pengalaman
-            </label>
-            <textarea
-              rows={2}
-              value={data.kualifikasi.pengalaman}
-              onChange={(e) => updateKualifikasi("pengalaman", e.target.value)}
-              className="glass-input w-full rounded-xl px-3 py-2 text-[13px] resize-y"
-            />
-          </div>
-          <div>
-            <label className="block text-[11px] font-medium text-[#94A3B8] mb-1">
-              Standar Fisik & Mental
-            </label>
-            <input
-              type="text"
-              value={data.kualifikasi.standar_fisik_mental}
-              onChange={(e) =>
-                updateKualifikasi("standar_fisik_mental", e.target.value)
-              }
-              className="glass-input w-full h-9 rounded-xl px-3 text-[13px]"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Soft Skill */}
-          <div className="rounded-2xl bg-slate-950/30 border border-white/[0.08] p-3.5">
-            <div className="flex items-center justify-between mb-2.5">
-              <span className="text-[12.5px] font-semibold text-white">
-                Soft Skill ({data.kualifikasi.soft_skill.length})
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  updateKualifikasi("soft_skill", [
-                    ...data.kualifikasi.soft_skill,
-                    "",
-                  ])
-                }
-                className="text-[11px] text-[#4F8CFF] hover:text-blue-300 font-medium inline-flex items-center gap-1"
+      {/* WYSIWYG A4 White Paper Sheet */}
+      <article
+        className="bg-white text-black border border-[#D8DCE3] shadow-sheet rounded-[3px] px-7 py-8 sm:px-12 sm:py-10"
+        style={{ fontFamily, fontSize: "10pt", lineHeight: 1.4 }}
+      >
+        {/* EXACT 4x4 CORPORATE HEADER TABLE */}
+        <table className="w-full border-collapse border border-black mb-6 text-[9.5pt]">
+          <tbody>
+            <tr>
+              <td
+                rowSpan={4}
+                className="border border-black w-[20%] text-center align-middle p-2"
               >
-                <Plus className="w-3 h-3" /> Tambah
-              </button>
-            </div>
-            <div className="space-y-1.5">
-              {data.kualifikasi.soft_skill.map((skill, idx) => (
-                <div key={`soft-${idx}`} className="flex items-center gap-1.5">
+                {metadata.logoDataUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={metadata.logoDataUrl}
+                    alt="Logo perusahaan"
+                    className="max-h-12 max-w-[96px] mx-auto object-contain"
+                  />
+                ) : (
+                  <span className="text-slate-400 text-[9.5pt]">Logo</span>
+                )}
+              </td>
+              <td
+                rowSpan={2}
+                className="border border-black w-[46%] text-center align-middle font-bold px-2 py-1.5 text-[10.5pt]"
+              >
+                {metadata.badanUsaha ||
+                  data.identitas.badan_usaha ||
+                  "Nama badan Usaha"}
+              </td>
+              <td className="border border-black w-[17%] px-2 py-0.5 text-[8.5pt]">
+                Nomor
+              </td>
+              <td className="border border-black w-[17%] px-2 py-0.5 text-[8.5pt]">
+                {metadata.nomorDokumen ||
+                  data.identitas.nomor_dokumen ||
+                  "000/JD-..."}
+              </td>
+            </tr>
+            <tr>
+              <td className="border border-black px-2 py-0.5 text-[8.5pt]">
+                Revisi
+              </td>
+              <td className="border border-black px-2 py-0.5 text-[8.5pt]">
+                {metadata.revisi || "00"}
+              </td>
+            </tr>
+            <tr>
+              <td
+                rowSpan={2}
+                className="border border-black text-center align-middle px-2 py-1.5"
+              >
+                <div className="font-bold italic text-[9.5pt]">
+                  JOB DESCRIPTION
+                </div>
+                <div className="font-bold text-[9.5pt]">
+                  ({data.identitas.nama_jabatan || metadata.namaPosisi || "Nama Posisi"})
+                </div>
+              </td>
+              <td className="border border-black px-2 py-0.5 text-[8.5pt]">
+                Berlaku Tanggal
+              </td>
+              <td className="border border-black px-2 py-0.5 text-[8.5pt]">
+                {metadata.berlakuTanggal || "31/12/2026"}
+              </td>
+            </tr>
+            <tr>
+              <td className="border border-black px-2 py-0.5 text-[8.5pt]">
+                Halaman
+              </td>
+              <td className="border border-black px-2 py-0.5 text-[8.5pt]">
+                1 dari 2
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        {/* A. IDENTITAS JABATAN */}
+        <section className="mb-5">
+          <h2 className="font-bold text-[10pt] mb-1.5 tracking-[0.01em]">
+            A.&nbsp;&nbsp;IDENTITAS JABATAN
+          </h2>
+          <table className="w-full text-[9.5pt] ml-4" style={{ width: "calc(100% - 1rem)" }}>
+            <tbody>
+              <tr>
+                <td className="w-6 py-0.5 align-top">1</td>
+                <td className="w-[34%] py-0.5 align-top">Nama Jabatan</td>
+                <td className="w-4 py-0.5 text-center align-top">:</td>
+                <td className="py-0.5">
                   <input
                     type="text"
-                    value={skill}
-                    onChange={(e) => {
-                      const next = [...data.kualifikasi.soft_skill];
-                      next[idx] = e.target.value;
-                      updateKualifikasi("soft_skill", next);
-                    }}
-                    className="glass-input flex-1 h-8 rounded-lg px-2.5 text-[12px]"
+                    value={data.identitas.nama_jabatan}
+                    onChange={(e) => updateIdentitas("nama_jabatan", e.target.value)}
+                    className="doc-edit w-full px-1 py-0 text-[9.5pt]"
                   />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateKualifikasi(
-                        "soft_skill",
-                        data.kualifikasi.soft_skill.filter((_, i) => i !== idx)
-                      )
+                </td>
+              </tr>
+              <tr>
+                <td className="py-0.5 align-top">2</td>
+                <td className="py-0.5 align-top">Divisi</td>
+                <td className="py-0.5 text-center align-top">:</td>
+                <td className="py-0.5">
+                  <input
+                    type="text"
+                    value={data.identitas.divisi}
+                    onChange={(e) => updateIdentitas("divisi", e.target.value)}
+                    className="doc-edit w-full px-1 py-0 text-[9.5pt]"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <td className="py-0.5 align-top">3</td>
+                <td colSpan={3} className="py-0.5">
+                  Kedudukan Dalam Organisasi
+                </td>
+              </tr>
+              <tr>
+                <td />
+                <td className="py-0.5 pl-4 align-top">a.&nbsp;&nbsp;Atasan Langsung</td>
+                <td className="py-0.5 text-center align-top">:</td>
+                <td className="py-0.5">
+                  <input
+                    type="text"
+                    value={data.identitas.atasan_langsung}
+                    onChange={(e) =>
+                      updateIdentitas("atasan_langsung", e.target.value)
                     }
-                    className="p-1 text-slate-400 hover:text-rose-400"
-                    aria-label="Hapus soft skill"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
+                    className="doc-edit w-full px-1 py-0 text-[9.5pt]"
+                  />
+                </td>
+              </tr>
+              <tr>
+                <td />
+                <td className="py-0.5 pl-4 align-top">b.&nbsp;&nbsp;Bawahan Langsung</td>
+                <td className="py-0.5 text-center align-top">:</td>
+                <td className="py-0.5">
+                  <input
+                    type="text"
+                    value={data.identitas.bawahan_langsung}
+                    onChange={(e) =>
+                      updateIdentitas("bawahan_langsung", e.target.value)
+                    }
+                    className="doc-edit w-full px-1 py-0 text-[9.5pt]"
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
 
-          {/* Hard Skill */}
-          <div className="rounded-2xl bg-slate-950/30 border border-white/[0.08] p-3.5">
-            <div className="flex items-center justify-between mb-2.5 gap-2">
-              <span className="text-[12.5px] font-semibold text-white">
-                Hard Skill ({data.kualifikasi.hard_skill.length})
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={ensureMsOfficeSkill}
-                  className="text-[10.5px] text-slate-300 hover:text-white underline-offset-2 hover:underline"
-                  title="Pastikan Ms. Office tercantum"
-                >
-                  + Ms. Office
-                </button>
+        {/* B. RINGKASAN PEKERJAAN */}
+        <section className="mb-5">
+          <h2 className="font-bold text-[10pt] mb-1">
+            B.&nbsp;&nbsp;RINGKASAN PEKERJAAN
+          </h2>
+          <div className="pl-4">
+            <textarea
+              rows={3}
+              value={data.ringkasan_pekerjaan}
+              onChange={(e) =>
+                onChange({ ...data, ringkasan_pekerjaan: e.target.value })
+              }
+              placeholder="Bertanggung jawab melakukan ..."
+              className="doc-edit w-full px-1.5 py-1 text-[9.5pt] text-justify leading-relaxed resize-y"
+            />
+          </div>
+        </section>
+
+        {/* C. TUGAS DAN TANGGUNG JAWAB */}
+        <section className="mb-5">
+          <h2 className="font-bold text-[10pt] mb-1.5">
+            C.&nbsp;&nbsp;TUGAS DAN TANGGUNG JAWAB
+          </h2>
+          <table className="w-full border-collapse border border-black text-[9.2pt]">
+            <thead>
+              <tr>
+                <th className="border border-black px-2 py-1.5 text-center font-bold w-[7%]">
+                  NO
+                </th>
+                <th className="border border-black px-2.5 py-1.5 text-center font-bold w-[75%]">
+                  TANGGUNG JAWAB
+                </th>
+                <th className="border border-black px-2 py-1.5 text-center font-bold w-[18%]">
+                  KATEGORI
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {/* Tugas Utama */}
+              {(data.tugas_utama.length > 0 ? data.tugas_utama : [""]).map(
+                (item, idx, arr) => (
+                  <tr key={`tu-${idx}`} className="group">
+                    <td className="border border-black px-2 py-1 align-top">
+                      {tugasStart + idx}.
+                    </td>
+                    <td className="border border-black px-1.5 py-0.5 align-top relative">
+                      <div className="flex items-start gap-1">
+                        <textarea
+                          rows={item.length > 88 ? 2 : 1}
+                          value={item}
+                          onChange={(e) => updateList("tugas_utama", idx, e.target.value)}
+                          placeholder="Awali kata kerja aktif operasional..."
+                          className="doc-edit flex-1 px-1 py-0.5 text-[9.2pt] leading-snug resize-y"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeList("tugas_utama", idx)}
+                          className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-600 transition-opacity"
+                          aria-label="Hapus baris"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </td>
+                    {idx === 0 && (
+                      <td
+                        rowSpan={arr.length}
+                        className="border border-black px-2 py-1 text-center align-middle"
+                      >
+                        <div>Tugas Utama</div>
+                        <button
+                          type="button"
+                          onClick={() => addList("tugas_utama")}
+                          className="no-print mt-2 inline-flex items-center gap-0.5 text-[10px] text-blue-700 hover:underline font-medium"
+                        >
+                          <Plus className="w-3 h-3" /> Baris
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                )
+              )}
+
+              {/* Administrasi */}
+              {(data.administrasi.length > 0 ? data.administrasi : [""]).map(
+                (item, idx, arr) => (
+                  <tr key={`adm-${idx}`} className="group">
+                    <td className="border border-black px-2 py-1 align-top">
+                      {adminStart + idx}.
+                    </td>
+                    <td className="border border-black px-1.5 py-0.5 align-top">
+                      <div className="flex items-start gap-1">
+                        <textarea
+                          rows={item.length > 88 ? 2 : 1}
+                          value={item}
+                          onChange={(e) => updateList("administrasi", idx, e.target.value)}
+                          placeholder="Bertanggung jawab dalam ..."
+                          className="doc-edit flex-1 px-1 py-0.5 text-[9.2pt] leading-snug resize-y"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeList("administrasi", idx)}
+                          className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-600 transition-opacity"
+                          aria-label="Hapus baris"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </td>
+                    {idx === 0 && (
+                      <td
+                        rowSpan={arr.length}
+                        className="border border-black px-2 py-1 text-center align-middle"
+                      >
+                        <div>Administrasi</div>
+                        <button
+                          type="button"
+                          onClick={() => addList("administrasi")}
+                          className="no-print mt-2 inline-flex items-center gap-0.5 text-[10px] text-blue-700 hover:underline font-medium"
+                        >
+                          <Plus className="w-3 h-3" /> Baris
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                )
+              )}
+
+              {/* Laporan */}
+              {(data.laporan.length > 0 ? data.laporan : [""]).map(
+                (item, idx, arr) => (
+                  <tr key={`lap-${idx}`} className="group">
+                    <td className="border border-black px-2 py-1 align-top">
+                      {laporanStart + idx}.
+                    </td>
+                    <td className="border border-black px-1.5 py-0.5 align-top">
+                      <div className="flex items-start gap-1">
+                        <textarea
+                          rows={item.length > 88 ? 2 : 1}
+                          value={item}
+                          onChange={(e) => updateList("laporan", idx, e.target.value)}
+                          placeholder="Menyusun dan menyampaikan laporan..."
+                          className="doc-edit flex-1 px-1 py-0.5 text-[9.2pt] leading-snug resize-y"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeList("laporan", idx)}
+                          className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-600 transition-opacity"
+                          aria-label="Hapus baris"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </td>
+                    {idx === 0 && (
+                      <td
+                        rowSpan={arr.length}
+                        className="border border-black px-2 py-1 text-center align-middle"
+                      >
+                        <div>Laporan</div>
+                        <button
+                          type="button"
+                          onClick={() => addList("laporan")}
+                          className="no-print mt-2 inline-flex items-center gap-0.5 text-[10px] text-blue-700 hover:underline font-medium"
+                        >
+                          <Plus className="w-3 h-3" /> Baris
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                )
+              )}
+            </tbody>
+          </table>
+        </section>
+
+        {/* D. WEWENANG (Leader ke atas only) */}
+        {isLeader && (
+          <section className="mb-5">
+            <div className="flex items-center justify-between mb-1">
+              <h2 className="font-bold text-[10pt]">
+                D.&nbsp;&nbsp;WEWENANG
+              </h2>
+              <button
+                type="button"
+                onClick={() => addList("wewenang")}
+                className="no-print inline-flex items-center gap-1 text-[11px] text-blue-700 hover:underline font-medium"
+              >
+                <Plus className="w-3 h-3" /> Tambah Wewenang
+              </button>
+            </div>
+            <div className="pl-5 space-y-1 text-[9.5pt]">
+              {data.wewenang.length === 0 ? (
+                <p className="text-slate-400 italic text-[9pt]">
+                  Wewenang dituliskan untuk level leader ke atas.
+                </p>
+              ) : (
+                data.wewenang.map((item, idx) => (
+                  <div key={`wew-${idx}`} className="group flex items-start gap-2">
+                    <span className="w-4 shrink-0 pt-0.5">{idx + 1}.</span>
+                    <textarea
+                      rows={item.length > 90 ? 2 : 1}
+                      value={item}
+                      onChange={(e) => updateList("wewenang", idx, e.target.value)}
+                      className="doc-edit flex-1 px-1 py-0.5 text-[9.5pt] leading-snug resize-y"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeList("wewenang", idx)}
+                      className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-600"
+                      aria-label="Hapus wewenang"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* E. KUALIFIKASI & KOMPETENSI */}
+        <section className="mb-8">
+          <h2 className="font-bold text-[10pt] mb-1.5">
+            {qualLetter}.&nbsp;&nbsp;KUALIFIKASI & KOMPETENSI
+          </h2>
+          <div className="pl-4 text-[9.5pt] space-y-1.5">
+            {/* 1. Pendidikan */}
+            <div className="grid grid-cols-[20px_165px_12px_1fr] items-start">
+              <span>1.</span>
+              <span>Pendidikan</span>
+              <span>:</span>
+              <input
+                type="text"
+                value={data.kualifikasi.pendidikan}
+                onChange={(e) =>
+                  onChange({
+                    ...data,
+                    kualifikasi: {
+                      ...data.kualifikasi,
+                      pendidikan: e.target.value,
+                    },
+                  })
+                }
+                className="doc-edit w-full px-1 py-0 text-[9.5pt]"
+              />
+            </div>
+
+            {/* 2. Pengalaman */}
+            <div className="grid grid-cols-[20px_165px_12px_1fr] items-start">
+              <span>2.</span>
+              <span>Pengalaman</span>
+              <span>:</span>
+              <textarea
+                rows={data.kualifikasi.pengalaman.length > 70 ? 2 : 1}
+                value={data.kualifikasi.pengalaman}
+                onChange={(e) =>
+                  onChange({
+                    ...data,
+                    kualifikasi: {
+                      ...data.kualifikasi,
+                      pengalaman: e.target.value,
+                    },
+                  })
+                }
+                className="doc-edit w-full px-1 py-0 text-[9.5pt] resize-y"
+              />
+            </div>
+
+            {/* 3. Standar Fisik & Mental */}
+            <div>
+              <div className="grid grid-cols-[20px_165px_12px_1fr]">
+                <span>3.</span>
+                <span>Standar Fisik & Mental</span>
+                <span>:</span>
+                <span />
+              </div>
+              <div className="pl-9 mt-0.5 flex items-center gap-2">
+                <span className="text-[8pt]">●</span>
+                <input
+                  type="text"
+                  value={data.kualifikasi.standar_fisik_mental}
+                  onChange={(e) =>
+                    onChange({
+                      ...data,
+                      kualifikasi: {
+                        ...data.kualifikasi,
+                        standar_fisik_mental: e.target.value,
+                      },
+                    })
+                  }
+                  className="doc-edit flex-1 px-1 py-0 text-[9.5pt]"
+                />
+              </div>
+            </div>
+
+            {/* 4. Soft Skill */}
+            <div>
+              <div className="flex items-center justify-between">
+                <div className="grid grid-cols-[20px_165px_12px_1fr]">
+                  <span>4.</span>
+                  <span className="italic">Soft Skill</span>
+                  <span>:</span>
+                  <span />
+                </div>
                 <button
                   type="button"
                   onClick={() =>
-                    updateKualifikasi("hard_skill", [
-                      ...data.kualifikasi.hard_skill,
-                      "",
-                    ])
+                    onChange({
+                      ...data,
+                      kualifikasi: {
+                        ...data.kualifikasi,
+                        soft_skill: [...data.kualifikasi.soft_skill, ""],
+                      },
+                    })
                   }
-                  className="text-[11px] text-[#4F8CFF] hover:text-blue-300 font-medium inline-flex items-center gap-1"
+                  className="no-print text-[11px] text-blue-700 hover:underline font-medium inline-flex items-center gap-0.5"
                 >
                   <Plus className="w-3 h-3" /> Tambah
                 </button>
               </div>
+              <div className="pl-9 mt-1 space-y-1">
+                {data.kualifikasi.soft_skill.map((skill, idx) => (
+                  <div key={`ss-${idx}`} className="group flex items-center gap-2">
+                    <span className="text-[8pt]">●</span>
+                    <input
+                      type="text"
+                      value={skill}
+                      onChange={(e) => {
+                        const next = [...data.kualifikasi.soft_skill];
+                        next[idx] = e.target.value;
+                        onChange({
+                          ...data,
+                          kualifikasi: { ...data.kualifikasi, soft_skill: next },
+                        });
+                      }}
+                      className="doc-edit flex-1 px-1 py-0 text-[9.5pt]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChange({
+                          ...data,
+                          kualifikasi: {
+                            ...data.kualifikasi,
+                            soft_skill: data.kualifikasi.soft_skill.filter(
+                              (_, i) => i !== idx
+                            ),
+                          },
+                        })
+                      }
+                      className="opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-600"
+                      aria-label="Hapus soft skill"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="space-y-1.5">
-              {data.kualifikasi.hard_skill.map((skill, idx) => (
-                <div key={`hard-${idx}`} className="flex items-center gap-1.5">
-                  <input
-                    type="text"
-                    value={skill}
-                    onChange={(e) => {
-                      const next = [...data.kualifikasi.hard_skill];
-                      next[idx] = e.target.value;
-                      updateKualifikasi("hard_skill", next);
-                    }}
-                    className="glass-input flex-1 h-8 rounded-lg px-2.5 text-[12px]"
-                  />
+
+            {/* 5. Hard Skill */}
+            <div>
+              <div className="flex items-center justify-between">
+                <div className="grid grid-cols-[20px_165px_12px_1fr]">
+                  <span>5.</span>
+                  <span className="italic">Hard Skill</span>
+                  <span>:</span>
+                  <span />
+                </div>
+                <div className="no-print flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={ensureMsOffice}
+                    className="text-[11px] text-slate-500 hover:text-slate-900"
+                  >
+                    + Ms. Office
+                  </button>
                   <button
                     type="button"
                     onClick={() =>
-                      updateKualifikasi(
-                        "hard_skill",
-                        data.kualifikasi.hard_skill.filter((_, i) => i !== idx)
-                      )
+                      onChange({
+                        ...data,
+                        kualifikasi: {
+                          ...data.kualifikasi,
+                          hard_skill: [...data.kualifikasi.hard_skill, ""],
+                        },
+                      })
                     }
-                    className="p-1 text-slate-400 hover:text-rose-400"
-                    aria-label="Hapus hard skill"
+                    className="text-[11px] text-blue-700 hover:underline font-medium inline-flex items-center gap-0.5"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Plus className="w-3 h-3" /> Tambah
                   </button>
                 </div>
-              ))}
+              </div>
+              <div className="pl-9 mt-1 space-y-1">
+                {data.kualifikasi.hard_skill.map((skill, idx) => (
+                  <div key={`hs-${idx}`} className="group flex items-start gap-2">
+                    <span className="text-[8pt] pt-1">●</span>
+                    <textarea
+                      rows={skill.length > 75 ? 2 : 1}
+                      value={skill}
+                      onChange={(e) => {
+                        const next = [...data.kualifikasi.hard_skill];
+                        next[idx] = e.target.value;
+                        onChange({
+                          ...data,
+                          kualifikasi: { ...data.kualifikasi, hard_skill: next },
+                        });
+                      }}
+                      className="doc-edit flex-1 px-1 py-0 text-[9.5pt] leading-snug resize-y"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChange({
+                          ...data,
+                          kualifikasi: {
+                            ...data.kualifikasi,
+                            hard_skill: data.kualifikasi.hard_skill.filter(
+                              (_, i) => i !== idx
+                            ),
+                          },
+                        })
+                      }
+                      className="opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-600"
+                      aria-label="Hapus hard skill"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        {/* SIGNATURE BLOCK (Exact order: Label -> Italic Role -> Space -> Plain Name) */}
+        <section className="pt-4">
+          <table className="w-full text-[9.5pt]">
+            <tbody>
+              <tr>
+                <td className="w-[42%] text-center">{approval.left.label}</td>
+                <td className="w-[16%]" />
+                <td className="w-[42%] text-center">{approval.right.label}</td>
+              </tr>
+              <tr>
+                <td className="text-center italic">{approval.left.role}</td>
+                <td />
+                <td className="text-center italic">{approval.right.role}</td>
+              </tr>
+              <tr>
+                <td className="h-16" />
+                <td />
+                <td className="h-16" />
+              </tr>
+              <tr>
+                <td className="text-center">{approval.left.name}</td>
+                <td />
+                <td className="text-center">{approval.right.name}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </article>
     </div>
   );
 }

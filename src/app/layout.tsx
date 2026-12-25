@@ -1,12 +1,6 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-plus-jakarta",
-  weight: ["400", "500", "600", "700", "800"],
-});
 
 const inter = Inter({
   subsets: ["latin"],
@@ -15,9 +9,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Jobdeskku Formatter — Penyusun Deskripsi Jabatan Standar OD",
+  title: "Jobdeskku Formatter — Penyusun Deskripsi Jabatan Standar Perusahaan",
   description:
-    "Aplikasi web untuk menyusun ulang file mentah Job Analysis menjadi dokumen Deskripsi Jabatan (Job Description) resmi perusahaan siap export DOCX dan PDF.",
+    "Ruang kerja Organization Development untuk menyusun Deskripsi Jabatan resmi sesuai template perusahaan, lengkap dengan inline editing, export DOCX, dan Print PDF.",
 };
 
 export default function RootLayout({
@@ -26,11 +20,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="id"
-      className={`${plusJakartaSans.variable} ${inter.variable}`}
-    >
-      <body className="font-sans antialiased text-[#F8FAFC] selection:bg-blue-500/40 selection:text-white">
+    <html lang="id" className={inter.variable}>
+      <body className="font-sans antialiased text-[#0F172A] bg-[#F4F5F7] selection:bg-blue-100 selection:text-blue-900">
         {children}
       </body>
     </html>

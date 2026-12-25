@@ -3,136 +3,144 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 @layer base {
   html,
   body {
-    background-color: #0b1020;
-    color: #f8fafc;
+    background-color: #f4f5f7;
+    color: #0f172a;
     min-height: 100vh;
     overflow-x: hidden;
-  }
-
-  body {
-    background-image:
-      radial-gradient(60% 45% at 18% 0%, rgba(59, 130, 246, 0.16) 0%, rgba(59, 130, 246, 0) 65%),
-      radial-gradient(50% 40% at 88% 12%, rgba(79, 140, 255, 0.14) 0%, rgba(79, 140, 255, 0) 60%),
-      radial-gradient(45% 45% at 50% 100%, rgba(30, 58, 138, 0.18) 0%, rgba(11, 16, 32, 0) 70%),
-      linear-gradient(155deg, #0b1020 0%, #0e152b 48%, #111936 100%);
-    background-attachment: fixed;
   }
 }
 
 @layer components {
-  .glass-panel {
-    background: rgba(255, 255, 255, 0.045);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow:
-      0 8px 32px rgba(2, 6, 23, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  .ui-card {
+    background: #ffffff;
+    border: 1px solid #e4e6eb;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);
   }
 
-  .glass-card {
-    background: rgba(255, 255, 255, 0.055);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow:
-      0 10px 28px rgba(2, 6, 23, 0.36),
-      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  .ui-input {
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    color: #0f172a;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
 
-  .glass-card-strong {
-    background: rgba(255, 255, 255, 0.075);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow:
-      0 12px 36px rgba(2, 6, 23, 0.44),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  .ui-input::placeholder {
+    color: #9ca3af;
   }
 
-  .glass-input {
-    background: rgba(15, 23, 42, 0.52);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #f8fafc;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-  }
-
-  .glass-input::placeholder {
-    color: #64748b;
-  }
-
-  .glass-input:focus {
+  .ui-input:focus {
     outline: none;
-    border-color: #4f8cff;
-    background: rgba(15, 23, 42, 0.72);
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
   }
 
-  .btn-primary-glow {
-    background: linear-gradient(135deg, #3b82f6 0%, #4f8cff 100%);
+  .btn-primary {
+    background: #0f172a;
     color: #ffffff;
-    box-shadow:
-      0 0 22px -4px rgba(59, 130, 246, 0.55),
-      0 6px 16px -4px rgba(37, 99, 235, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.28);
-    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    transition: background-color 0.15s ease, transform 0.1s ease;
   }
 
-  .btn-primary-glow:hover:not(:disabled) {
-    filter: brightness(1.06);
-    box-shadow:
-      0 0 28px -2px rgba(79, 140, 255, 0.65),
-      0 8px 20px -4px rgba(37, 99, 235, 0.55),
-      inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  .btn-primary:hover:not(:disabled) {
+    background: #1e293b;
   }
 
-  .btn-primary-glow:active:not(:disabled) {
-    transform: translateY(1px);
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(0.5px);
   }
 
-  .btn-primary-glow:disabled {
-    opacity: 0.6;
+  .btn-primary:disabled {
+    opacity: 0.45;
     cursor: not-allowed;
+  }
+
+  .btn-accent {
+    background: #1d4ed8;
+    color: #ffffff;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .btn-accent:hover:not(:disabled) {
+    background: #1e40af;
+  }
+
+  .btn-accent:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #d1d5db;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: #f9fafb;
+    border-color: #9ca3af;
+  }
+
+  .btn-secondary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Inline transparent editor on A4 sheet */
+  .doc-edit {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .doc-edit:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+
+  .doc-edit:focus {
+    outline: none;
+    background: #eff6ff;
+    border-color: #93c5fd;
   }
 }
 
-/* Custom sleek dark scrollbar */
+/* Minimal scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(11, 16, 32, 0.4);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
+  background: #cbd5e1;
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(79, 140, 255, 0.45);
+  background: #94a3b8;
 }
 
-/* Strict A4 formal white-background print styling */
+/* Exact A4 Print Styles */
 @page {
   size: A4 portrait;
-  margin: 14mm 15mm 14mm 15mm;
+  margin: 14mm 18mm 14mm 18mm;
 }
 
 @media print {
   html,
   body {
     background: #ffffff !important;
-    background-image: none !important;
-    color: #0f172a !important;
+    color: #000000 !important;
     min-height: auto !important;
     overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
@@ -151,8 +159,8 @@
     width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: #ffffff !important;
-    color: #0f172a !important;
+    box-shadow: none !important;
+    border: none !important;
   }
 
   .print-doc table {

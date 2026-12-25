@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import {
+  DEFAULT_GEMINI_MODEL,
   GEMINI_SYSTEM_INSTRUCTION,
   normalizeJobdeskData,
 } from "@/lib/constants";
@@ -65,18 +66,23 @@ export async function POST(req: Request) {
       );
     }
 
-    const modelName = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    const modelName = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
       model: modelName,
       systemInstruction: GEMINI_SYSTEM_INSTRUCTION,
       generationConfig: {
         responseMimeType: "application/json",
-        temperature: 0.25,
+        temperature: 0.2,
       },
     });
 
-    const userPrompt = `Susun ulang data berikut menjadi JSON Deskripsi Jabatan resmi perusahaan sesuai aturan sistem:
+    const userPrompt = `Susun ulang data berikut menjadi JSON Deskripsi Jabatan resmi perusahaan sesuai aturan sistem.
+
+PASTIKAN:
+- Kalimat efektif, lugas, dan tidak rancu.
+- SEMUA singkatan/akronim (kecuali "Ms. Office" yang dijelaskan) wajib ditulis kepanjangannya diikuti singkatannya dalam tanda kurung pada penyebutan pertama.
+- Ringkasan pekerjaan diawali dengan "Bertanggung jawab melakukan ...".
 
 METADATA:
 - Nama Posisi: ${metadata.namaPosisi}

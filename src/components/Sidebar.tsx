@@ -2,7 +2,7 @@
 
 import React from "react";
 import {
-  FilePlus2,
+  FileText,
   History,
   Building2,
   PenTool,
@@ -22,11 +22,10 @@ interface SidebarProps {
 const NAV_ITEMS: {
   id: NavSection;
   label: string;
-  sublabel?: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "dashboard", label: "Dashboard", sublabel: "Buat Jobdesk", icon: FilePlus2 },
-  { id: "history", label: "Riwayat Dokumen", icon: History },
+  { id: "dashboard", label: "Buat Jobdesk", icon: FileText },
+  { id: "history", label: "Riwayat", icon: History },
   { id: "templates", label: "Template Perusahaan", icon: Building2 },
   { id: "approval", label: "Pengesahan", icon: PenTool },
 ];
@@ -47,71 +46,47 @@ export function Sidebar({
     <>
       {mobileOpen && (
         <div
-          className="no-print fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-sm lg:hidden"
+          className="no-print fixed inset-0 z-30 bg-slate-900/25 backdrop-blur-[1px] lg:hidden"
           onClick={onCloseMobile}
         />
       )}
 
       <aside
-        className={`no-print fixed inset-y-0 left-0 z-40 w-[236px] shrink-0 p-3 transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`no-print fixed inset-y-0 left-0 z-40 w-[224px] shrink-0 bg-white border-r border-[#E4E6EB] flex flex-col transition-transform duration-150 lg:static lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="glass-panel h-full rounded-[22px] flex flex-col p-4">
-          {/* Logo */}
-          <div className="flex items-center justify-between mb-7 px-1">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#3B82F6] to-[#1D4ED8] flex items-center justify-center shadow-glow-sm border border-white/20">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                >
-                  <rect
-                    x="4"
-                    y="3"
-                    width="12"
-                    height="16"
-                    rx="2.5"
-                    stroke="white"
-                    strokeWidth="2"
-                  />
-                  <path
-                    d="M8 8H12M8 12H12M8 16H10"
-                    stroke="white"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M17.5 13L18.4 15.6L21 16.5L18.4 17.4L17.5 20L16.6 17.4L14 16.5L16.6 15.6L17.5 13Z"
-                    fill="white"
-                  />
-                </svg>
+        {/* Brand */}
+        <div className="h-14 px-4 flex items-center justify-between border-b border-[#F1F5F9]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-md bg-[#0F172A] text-white flex items-center justify-center font-bold text-[13px] tracking-tight">
+              J
+            </div>
+            <div className="leading-none">
+              <div className="text-[14px] font-semibold text-[#0F172A] tracking-tight">
+                Jobdeskku
               </div>
-              <div>
-                <div className="text-[15px] font-bold tracking-tight text-white leading-tight">
-                  Jobdeskku
-                </div>
-                <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-blue-300/80">
-                  Formatter
-                </div>
+              <div className="text-[10.5px] text-slate-500 mt-0.5">
+                OD Document Desk
               </div>
             </div>
-            <button
-              type="button"
-              onClick={onCloseMobile}
-              className="lg:hidden p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
-              aria-label="Tutup menu"
-            >
-              <X className="w-4 h-4" />
-            </button>
           </div>
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            className="lg:hidden p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            aria-label="Tutup navigasi"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
-          {/* Primary Navigation */}
-          <nav className="flex-1 flex flex-col gap-1.5">
+        {/* Nav Links */}
+        <div className="flex-1 px-3 py-4">
+          <div className="px-2.5 mb-1.5 text-[10.5px] font-medium uppercase tracking-wider text-slate-400">
+            Workspace
+          </div>
+          <nav className="flex flex-col gap-0.5">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = active === item.id;
@@ -120,29 +95,20 @@ export function Sidebar({
                   key={item.id}
                   type="button"
                   onClick={() => handlePick(item.id)}
-                  className={`group w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-left transition-all duration-150 ${
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] transition-colors ${
                     isActive
-                      ? "bg-gradient-to-r from-blue-500/25 to-blue-400/10 text-white border border-blue-400/35 shadow-glow-sm"
-                      : "text-[#94A3B8] hover:text-white hover:bg-white/[0.06] border border-transparent"
+                      ? "bg-[#F1F5F9] text-[#0F172A] font-semibold"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
                   }`}
                 >
                   <Icon
-                    className={`w-[18px] h-[18px] shrink-0 ${
-                      isActive ? "text-[#4F8CFF]" : "text-slate-400 group-hover:text-slate-200"
+                    className={`w-4 h-4 shrink-0 ${
+                      isActive ? "text-[#1D4ED8]" : "text-slate-400"
                     }`}
                   />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[13px] font-medium truncate leading-tight">
-                      {item.label}
-                    </div>
-                    {item.sublabel && (
-                      <div className="text-[10.5px] text-slate-400 truncate mt-0.5">
-                        {item.sublabel}
-                      </div>
-                    )}
-                  </div>
+                  <span className="truncate flex-1 text-left">{item.label}</span>
                   {item.id === "history" && historyCount > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-slate-200">
+                    <span className="text-[11px] font-medium tabular-nums text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded">
                       {historyCount}
                     </span>
                   )}
@@ -150,26 +116,26 @@ export function Sidebar({
               );
             })}
           </nav>
+        </div>
 
-          {/* Bottom Settings */}
-          <div className="pt-3 mt-3 border-t border-white/10">
-            <button
-              type="button"
-              onClick={() => handlePick("settings")}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-left transition-all duration-150 ${
-                active === "settings"
-                  ? "bg-gradient-to-r from-blue-500/25 to-blue-400/10 text-white border border-blue-400/35 shadow-glow-sm"
-                  : "text-[#94A3B8] hover:text-white hover:bg-white/[0.06] border border-transparent"
+        {/* Bottom Settings */}
+        <div className="p-3 border-t border-[#F1F5F9]">
+          <button
+            type="button"
+            onClick={() => handlePick("settings")}
+            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] transition-colors ${
+              active === "settings"
+                ? "bg-[#F1F5F9] text-[#0F172A] font-semibold"
+                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
+            }`}
+          >
+            <Settings
+              className={`w-4 h-4 shrink-0 ${
+                active === "settings" ? "text-[#1D4ED8]" : "text-slate-400"
               }`}
-            >
-              <Settings
-                className={`w-[18px] h-[18px] shrink-0 ${
-                  active === "settings" ? "text-[#4F8CFF]" : "text-slate-400"
-                }`}
-              />
-              <span className="text-[13px] font-medium">Settings</span>
-            </button>
-          </div>
+            />
+            <span>Pengaturan</span>
+          </button>
         </div>
       </aside>
     </>
