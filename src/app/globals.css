@@ -9,25 +9,32 @@
 @layer base {
   html,
   body {
-    background-color: #f4f5f7;
-    color: #0f172a;
+    background-color: #eceef2;
+    color: #111827;
     min-height: 100vh;
     overflow-x: hidden;
   }
 }
 
 @layer components {
+  /* Architectural dot-grid drafting desk background */
+  .studio-desk {
+    background-color: #eceef2;
+    background-image: radial-gradient(#cfd4dc 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
   .ui-card {
     background: #ffffff;
-    border: 1px solid #e4e6eb;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);
+    border: 1px solid #e2e5ea;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   }
 
   .ui-input {
-    background: #ffffff;
-    border: 1px solid #d1d5db;
-    color: #0f172a;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    background: #f9fafb;
+    border: 1px solid #d7dbe2;
+    color: #111827;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
   }
 
   .ui-input::placeholder {
@@ -36,18 +43,19 @@
 
   .ui-input:focus {
     outline: none;
-    border-color: #1d4ed8;
-    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    background: #ffffff;
+    border-color: #111827;
+    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
   }
 
   .btn-primary {
-    background: #0f172a;
+    background: #111827;
     color: #ffffff;
     transition: background-color 0.15s ease, transform 0.1s ease;
   }
 
   .btn-primary:hover:not(:disabled) {
-    background: #1e293b;
+    background: #1f2937;
   }
 
   .btn-primary:active:not(:disabled) {
@@ -60,13 +68,13 @@
   }
 
   .btn-accent {
-    background: #1d4ed8;
+    background: #2563eb;
     color: #ffffff;
     transition: background-color 0.15s ease, transform 0.1s ease;
   }
 
   .btn-accent:hover:not(:disabled) {
-    background: #1e40af;
+    background: #1d4ed8;
   }
 
   .btn-accent:disabled {
@@ -76,14 +84,14 @@
 
   .btn-secondary {
     background: #ffffff;
-    color: #0f172a;
-    border: 1px solid #d1d5db;
+    color: #111827;
+    border: 1px solid #d7dbe2;
     transition: background-color 0.15s ease, border-color 0.15s ease;
   }
 
   .btn-secondary:hover:not(:disabled) {
-    background: #f9fafb;
-    border-color: #9ca3af;
+    background: #f3f4f6;
+    border-color: #b7bec9;
   }
 
   .btn-secondary:disabled {
@@ -91,7 +99,6 @@
     cursor: not-allowed;
   }
 
-  /* Inline transparent editor on A4 sheet */
   .doc-edit {
     background: transparent;
     border: 1px solid transparent;
@@ -111,7 +118,6 @@
   }
 }
 
-/* Minimal scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -122,7 +128,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #c4cad4;
   border-radius: 999px;
 }
 
@@ -130,7 +136,7 @@
   background: #94a3b8;
 }
 
-/* Exact A4 Print Styles */
+/* Exact A4 Print Rules */
 @page {
   size: A4 portrait;
   margin: 14mm 18mm 14mm 18mm;
@@ -140,6 +146,7 @@
   html,
   body {
     background: #ffffff !important;
+    background-image: none !important;
     color: #000000 !important;
     min-height: auto !important;
     overflow: visible !important;

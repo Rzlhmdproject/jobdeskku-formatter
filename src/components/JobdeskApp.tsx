@@ -2,17 +2,21 @@
 
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import {
-  Menu,
   Download,
   Printer,
   Save,
   Loader2,
-  PanelRightOpen,
   FilePlus2,
+  FileText,
+  History,
+  Building2,
+  PenTool,
+  Settings,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
-import { Sidebar } from "@/components/Sidebar";
+import { StudioDock } from "@/components/StudioDock";
 import { DocumentPreview } from "@/components/DocumentPreview";
-import { UtilityPanel } from "@/components/UtilityPanel";
 import { PrintDocument } from "@/components/PrintDocument";
 import { HistoryView } from "@/components/views/HistoryView";
 import { TemplatesView } from "@/components/views/TemplatesView";
@@ -56,11 +60,22 @@ import type {
   NavSection,
 } from "@/types/jobdesk";
 
+const TOP_NAV: {
+  id: NavSection;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: "dashboard", label: "Studio", icon: FileText },
+  { id: "history", label: "Riwayat", icon: History },
+  { id: "templates", label: "Template", icon: Building2 },
+  { id: "approval", label: "Pengesahan", icon: PenTool },
+  { id: "settings", label: "Pengaturan", icon: Settings },
+];
+
 export function JobdeskApp() {
   const [activeNav, setActiveNav] = useState<NavSection>("dashboard");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [rightPanelOpen, setRightPanelOpen] = useState(true);
   const [hydrated, setHydrated] = useState(false);
+  const [zoom, setZoom] = useState<number>(100);
 
   const [metadata, setMetadata] = useState<JobdeskMetadata>(EMPTY_METADATA);
   const [notes, setNotes] = useState<JobdeskNotes>(EMPTY_NOTES);
@@ -116,7 +131,6 @@ export function JobdeskApp() {
     setHydrated(true);
   }, []);
 
-  // Auto-save draft safely (debounced)
   useEffect(() => {
     if (!hydrated) return;
     if (draftTimerRef.current) clearTimeout(draftTimerRef.current);
@@ -148,7 +162,8 @@ export function JobdeskApp() {
       ? history.findIndex((h) => h.id === targetId)
       : -1;
 
-    let id = targetId || `jd-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const id =
+      targetId || `jd-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     let updated: HistoryItem[];
 
     if (existingIdx >= 0) {
@@ -175,9 +190,7 @@ export function JobdeskApp() {
     setHistory(updated);
     setActiveHistoryId(id);
     const res = saveHistory(updated);
-    if (!res.ok && res.error) {
-      notify("error", res.error);
-    }
+    if (!res.ok && res.error) notify("error", res.error);
     return id;
   };
 
@@ -208,13 +221,13 @@ export function JobdeskApp() {
     setActiveNav("dashboard");
     notify(
       "info",
-      "Contoh E-Commerce Manager dimuat (Arial Narrow 12 pt dengan istilah Inggris miring)."
+      "Contoh E-Commerce Manager dimuat (Arial Narrow 12 pt, istilah Inggris miring)."
     );
   };
 
   const handleGenerate = async () => {
     if (!metadata.namaPosisi.trim()) {
-      notify("error", "Harap isi Nama Posisi pada panel kanan terlebih dahulu.");
+      notify("error", "Harap isi Nama Posisi di tab Identitas terlebih dahulu.");
       return;
     }
     if (!rawText.trim()) {
@@ -254,14 +267,15 @@ export function JobdeskApp() {
       handleSaveHistory(payload.data, metadata, notes, !activeHistoryId);
       notify(
         "success",
-        `Dokumen berhasil disusun (${payload.model || "Gemini API"}) dan disimpan ke Riwayat.`
+        `Dokumen berhasil disusun (${payload.model || "Gemini API"}).`
       );
     } catch (error) {
-      const msg =
+      notify(
+        "error",
         error instanceof Error
           ? error.message
-          : "Terjadi kesalahan saat menghubungi server Gemini API.";
-      notify("error", msg);
+          : "Terjadi kesalahan saat menghubungi server Gemini API."
+      );
     } finally {
       setIsGenerating(false);
     }
@@ -297,23 +311,13 @@ export function JobdeskApp() {
         `File .docx (${settings.exportFont} 12 pt) berhasil diunduh.`
       );
     } catch (error) {
-      const msg =
-        error instanceof Error ? error.message : "Gagal mengekspor .docx.";
-      notify("error", msg);
+      notify(
+        "error",
+        error instanceof Error ? error.message : "Gagal mengekspor .docx."
+      );
     } finally {
       setIsExporting(false);
     }
-  };
-
-  const handlePrintPdf = () => {
-    if (!syncedJobdesk) return;
-    window.print();
-  };
-
-  const handleManualSaveHistory = () => {
-    if (!syncedJobdesk) return;
-    handleSaveHistory(syncedJobdesk, metadata, notes);
-    notify("success", "Perubahan disimpan ke Riwayat lokal.");
   };
 
   const handleApplyTemplate = (tpl: CompanyTemplate) => {
@@ -372,117 +376,175 @@ export function JobdeskApp() {
 
   return (
     <>
-      <div className="no-print min-h-screen flex flex-col lg:flex-row bg-[#F4F5F7]">
-        <Sidebar
-          active={activeNav}
-          onSelect={setActiveNav}
-          historyCount={history.length}
-          mobileOpen={mobileMenuOpen}
-          onCloseMobile={() => setMobileMenuOpen(false)}
-        />
-
-        <div className="flex-1 min-w-0 flex flex-col">
-          {/* Top Toolbar */}
-          <header className="h-14 bg-white border-b border-[#E4E6EB] px-4 flex items-center justify-between gap-2 sticky top-0 z-20">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden p-1.5 rounded-md text-slate-600 hover:bg-slate-100"
-                aria-label="Buka menu"
-              >
-                <Menu className="w-4 h-4" />
-              </button>
-              <div className="min-w-0">
-                <div className="text-[13.5px] font-semibold text-slate-900 truncate">
-                  {activeNav === "dashboard"
-                    ? metadata.namaPosisi || "Dokumen Deskripsi Jabatan Baru"
-                    : activeNav === "history"
-                      ? "Riwayat Dokumen"
-                      : activeNav === "templates"
-                        ? "Template Perusahaan"
-                        : activeNav === "approval"
-                          ? "Pengesahan"
-                          : "Pengaturan"}
-                </div>
-                {activeNav === "dashboard" && (
-                  <div className="text-[11px] text-slate-500 truncate">
-                    {metadata.badanUsaha || "Belum ada badan usaha"} •{" "}
-                    {metadata.nomorDokumen || "000/JD-..."} • Auto-save aktif
-                  </div>
-                )}
+      <div className="no-print min-h-screen flex flex-col">
+        {/* Top Floating Command Bar — Horizontal Navigation */}
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E2E5EA] px-4 h-16 flex items-center justify-between gap-3">
+          {/* Brand */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#111827] text-white flex items-center justify-center font-bold text-[14px] tracking-tight">
+              J
+            </div>
+            <div className="hidden sm:block leading-none">
+              <div className="text-[14.5px] font-bold tracking-tight text-[#111827]">
+                Jobdeskku
+              </div>
+              <div className="text-[10.5px] text-slate-500 mt-0.5">
+                OD Studio
               </div>
             </div>
+          </div>
 
-            {activeNav === "dashboard" && (
-              <div className="flex items-center gap-1.5 shrink-0">
+          {/* Center Pill Navigation */}
+          <nav className="flex items-center gap-1 p-1 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] overflow-x-auto max-w-[60vw]">
+            {TOP_NAV.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeNav === item.id;
+              return (
                 <button
+                  key={item.id}
                   type="button"
-                  onClick={handleNewBlankDoc}
-                  className="btn-secondary h-8 px-2.5 rounded-md text-[12px] font-medium hidden md:inline-flex items-center gap-1"
-                  title="Buat dokumen baru"
+                  onClick={() => setActiveNav(item.id)}
+                  className={`h-8 px-3 rounded-full text-[12.5px] font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all ${
+                    isActive
+                      ? "bg-[#111827] text-white shadow-sm"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
                 >
-                  <FilePlus2 className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Baru</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLoadSample}
-                  className="btn-secondary h-8 px-2.5 rounded-md text-[12px] font-medium hidden sm:inline-flex items-center"
-                >
-                  Isi Contoh
-                </button>
-                {jobdesk && (
-                  <button
-                    type="button"
-                    onClick={handleManualSaveHistory}
-                    className="btn-secondary h-8 px-2.5 rounded-md text-[12px] font-medium inline-flex items-center gap-1"
-                    title="Simpan ke Riwayat"
-                  >
-                    <Save className="w-3.5 h-3.5 text-slate-500" />
-                    <span className="hidden lg:inline">Simpan</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handlePrintPdf}
-                  disabled={!jobdesk}
-                  className="btn-secondary h-8 px-2.5 rounded-md text-[12px] font-medium inline-flex items-center gap-1"
-                >
-                  <Printer className="w-3.5 h-3.5 text-slate-500" />
-                  <span className="hidden sm:inline">Print</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleExportDocx()}
-                  disabled={!jobdesk || isExporting}
-                  className="btn-primary h-8 px-3 rounded-md text-[12px] font-medium inline-flex items-center gap-1.5"
-                >
-                  {isExporting ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Download className="w-3.5 h-3.5" />
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden md:inline">{item.label}</span>
+                  {item.id === "history" && history.length > 0 && (
+                    <span
+                      className={`text-[10px] px-1.5 rounded-full tabular-nums ${
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-white text-slate-600"
+                      }`}
+                    >
+                      {history.length}
+                    </span>
                   )}
-                  <span>.DOCX</span>
                 </button>
-                {!rightPanelOpen && (
+              );
+            })}
+          </nav>
+
+          {/* Right Global Actions */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {jobdesk && activeNav === "dashboard" && (
+              <button
+                type="button"
+                onClick={() => {
+                  handleSaveHistory(syncedJobdesk || jobdesk, metadata, notes);
+                  notify("success", "Perubahan disimpan ke Riwayat.");
+                }}
+                className="btn-secondary h-9 px-2.5 rounded-lg text-[12px] font-semibold hidden sm:inline-flex items-center gap-1.5"
+                title="Simpan ke Riwayat"
+              >
+                <Save className="w-3.5 h-3.5 text-slate-500" />
+                <span className="hidden xl:inline">Simpan</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => syncedJobdesk && window.print()}
+              disabled={!syncedJobdesk}
+              className="btn-secondary h-9 px-3 rounded-lg text-[12px] font-semibold hidden sm:inline-flex items-center gap-1.5"
+            >
+              <Printer className="w-3.5 h-3.5 text-slate-500" />
+              <span className="hidden lg:inline">Print PDF</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleExportDocx()}
+              disabled={!syncedJobdesk || isExporting}
+              className="btn-primary h-9 px-3.5 rounded-lg text-[12.5px] font-semibold inline-flex items-center gap-1.5"
+            >
+              {isExporting ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+              <span>Export .DOCX</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Main Stage */}
+        {activeNav === "dashboard" ? (
+          <div className="flex-1 flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
+            {/* Left Stepped Studio Dock */}
+            <StudioDock
+              metadata={metadata}
+              onMetadataChange={setMetadata}
+              notes={notes}
+              onNotesChange={setNotes}
+              rawText={rawText}
+              onRawTextChange={setRawText}
+              uploadedFileName={uploadedFileName}
+              onUploadedFileNameChange={setUploadedFileName}
+              jobdesk={jobdesk}
+              templates={templates}
+              onApplyTemplate={handleApplyTemplate}
+              enforceStandards={settings.enforceStandardClosingPoints}
+              onGenerate={() => void handleGenerate()}
+              onLoadSample={handleLoadSample}
+              isGenerating={isGenerating}
+              onNotify={notify}
+            />
+
+            {/* Right Dot-Grid Drafting Desk */}
+            <main className="flex-1 min-w-0 studio-desk p-4 sm:p-6 overflow-y-auto">
+              {/* Floating Canvas Bar */}
+              <div className="max-w-[840px] mx-auto mb-3 flex flex-wrap items-center justify-between gap-2 bg-white border border-[#E2E5EA] rounded-xl px-3 py-2 shadow-sm">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                  <span className="text-[12px] font-semibold text-slate-800 truncate">
+                    {metadata.namaPosisi || "Draft Baru"}
+                  </span>
+                  <span className="hidden sm:inline text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                    {settings.exportFont} · 12 pt
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setRightPanelOpen(true)}
-                    className="btn-secondary h-8 px-2 rounded-md hidden xl:inline-flex items-center"
-                    title="Tampilkan panel kanan"
+                    onClick={handleNewBlankDoc}
+                    className="btn-secondary h-7 px-2.5 rounded-md text-[11.5px] font-medium inline-flex items-center gap-1"
                   >
-                    <PanelRightOpen className="w-4 h-4 text-slate-600" />
+                    <FilePlus2 className="w-3 h-3" />
+                    Baru
                   </button>
-                )}
+                  <div className="hidden sm:flex items-center gap-0.5 pl-1.5 border-l border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => setZoom((z) => Math.max(85, z - 10))}
+                      className="p-1 rounded text-slate-500 hover:bg-slate-100"
+                      title="Perkecil"
+                    >
+                      <ZoomOut className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="text-[11px] font-semibold tabular-nums text-slate-600 w-9 text-center">
+                      {zoom}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setZoom((z) => Math.min(115, z + 10))}
+                      className="p-1 rounded text-slate-500 hover:bg-slate-100"
+                      title="Perbesar"
+                    >
+                      <ZoomIn className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
               </div>
-            )}
-          </header>
 
-          {/* Main Area */}
-          <div className="flex-1 flex flex-col xl:flex-row min-w-0">
-            <main className="flex-1 min-w-0 p-4 sm:p-5 overflow-y-auto">
-              {activeNav === "dashboard" && (
+              <div
+                style={{
+                  transform: `scale(${zoom / 100})`,
+                  transformOrigin: "top center",
+                }}
+              >
                 <DocumentPreview
                   data={jobdesk}
                   metadata={metadata}
@@ -492,113 +554,95 @@ export function JobdeskApp() {
                   onMetadataChange={setMetadata}
                   onLoadSample={handleLoadSample}
                 />
-              )}
-
-              {activeNav === "history" && (
-                <HistoryView
-                  items={history}
-                  onOpen={(item) => {
-                    setActiveHistoryId(item.id);
-                    setMetadata(item.metadata);
-                    setNotes(item.notes);
-                    setJobdesk(item.data);
-                    setActiveNav("dashboard");
-                    notify("info", `Dokumen "${item.metadata.namaPosisi}" dibuka.`);
-                  }}
-                  onDuplicate={(item) => {
-                    setActiveHistoryId(null);
-                    const copyMeta = {
-                      ...item.metadata,
-                      namaPosisi: `${item.metadata.namaPosisi} (Salinan)`,
-                    };
-                    setMetadata(copyMeta);
-                    setNotes(item.notes);
-                    setJobdesk(structuredClone(item.data));
-                    setActiveNav("dashboard");
-                    notify("info", "Salinan dibuka sebagai draft baru.");
-                  }}
-                  onDownload={(item) => void handleExportDocx(item.data, item.metadata)}
-                  onDelete={(id) => {
-                    const next = history.filter((h) => h.id !== id);
-                    setHistory(next);
-                    if (activeHistoryId === id) setActiveHistoryId(null);
-                    saveHistory(next);
-                    notify("info", "Dokumen dihapus dari riwayat.");
-                  }}
-                  onClearAll={() => {
-                    setHistory([]);
-                    setActiveHistoryId(null);
-                    saveHistory([]);
-                    notify("info", "Semua riwayat telah dihapus.");
-                  }}
-                />
-              )}
-
-              {activeNav === "templates" && (
-                <TemplatesView
-                  templates={templates}
-                  onSaveTemplates={(items) => {
-                    setTemplates(items);
-                    const res = saveTemplates(items);
-                    if (!res.ok && res.error) notify("error", res.error);
-                  }}
-                  onApplyTemplate={handleApplyTemplate}
-                  onNotify={notify}
-                />
-              )}
-
-              {activeNav === "approval" && (
-                <ApprovalView
-                  approval={approval}
-                  font={settings.exportFont}
-                  onChange={(next) => {
-                    setApproval(next);
-                    const res = saveApprovalConfig(next);
-                    if (!res.ok && res.error) notify("error", res.error);
-                  }}
-                  onReset={() => {
-                    setApproval(DEFAULT_APPROVAL_CONFIG);
-                    saveApprovalConfig(DEFAULT_APPROVAL_CONFIG);
-                    notify("info", "Penanda tangan dikembalikan ke default.");
-                  }}
-                />
-              )}
-
-              {activeNav === "settings" && (
-                <SettingsView
-                  settings={settings}
-                  onChange={(next) => {
-                    setSettings(next);
-                    const res = saveSettings(next);
-                    if (!res.ok && res.error) notify("error", res.error);
-                  }}
-                  onExportBackup={handleExportBackup}
-                  onImportBackup={handleImportBackup}
-                  onNotify={notify}
-                />
-              )}
+              </div>
             </main>
+          </div>
+        ) : (
+          <main className="flex-1 studio-desk p-5 sm:p-8 overflow-y-auto">
+            {activeNav === "history" && (
+              <HistoryView
+                items={history}
+                onOpen={(item) => {
+                  setActiveHistoryId(item.id);
+                  setMetadata(item.metadata);
+                  setNotes(item.notes);
+                  setJobdesk(item.data);
+                  setActiveNav("dashboard");
+                  notify("info", `Dokumen "${item.metadata.namaPosisi}" dibuka.`);
+                }}
+                onDuplicate={(item) => {
+                  setActiveHistoryId(null);
+                  setMetadata({
+                    ...item.metadata,
+                    namaPosisi: `${item.metadata.namaPosisi} (Salinan)`,
+                  });
+                  setNotes(item.notes);
+                  setJobdesk(structuredClone(item.data));
+                  setActiveNav("dashboard");
+                  notify("info", "Salinan dibuka sebagai draft baru.");
+                }}
+                onDownload={(item) => void handleExportDocx(item.data, item.metadata)}
+                onDelete={(id) => {
+                  const next = history.filter((h) => h.id !== id);
+                  setHistory(next);
+                  if (activeHistoryId === id) setActiveHistoryId(null);
+                  saveHistory(next);
+                  notify("info", "Dokumen dihapus dari riwayat.");
+                }}
+                onClearAll={() => {
+                  setHistory([]);
+                  setActiveHistoryId(null);
+                  saveHistory([]);
+                  notify("info", "Semua riwayat telah dihapus.");
+                }}
+              />
+            )}
 
-            {activeNav === "dashboard" && rightPanelOpen && (
-              <UtilityPanel
-                metadata={metadata}
-                onMetadataChange={setMetadata}
-                notes={notes}
-                onNotesChange={setNotes}
-                rawText={rawText}
-                onRawTextChange={setRawText}
-                uploadedFileName={uploadedFileName}
-                onUploadedFileNameChange={setUploadedFileName}
-                jobdesk={jobdesk}
-                enforceStandards={settings.enforceStandardClosingPoints}
-                onGenerate={() => void handleGenerate()}
-                isGenerating={isGenerating}
-                onClose={() => setRightPanelOpen(false)}
+            {activeNav === "templates" && (
+              <TemplatesView
+                templates={templates}
+                onSaveTemplates={(items) => {
+                  setTemplates(items);
+                  const res = saveTemplates(items);
+                  if (!res.ok && res.error) notify("error", res.error);
+                }}
+                onApplyTemplate={handleApplyTemplate}
                 onNotify={notify}
               />
             )}
-          </div>
-        </div>
+
+            {activeNav === "approval" && (
+              <ApprovalView
+                approval={approval}
+                font={settings.exportFont}
+                onChange={(next) => {
+                  setApproval(next);
+                  const res = saveApprovalConfig(next);
+                  if (!res.ok && res.error) notify("error", res.error);
+                }}
+                onReset={() => {
+                  setApproval(DEFAULT_APPROVAL_CONFIG);
+                  saveApprovalConfig(DEFAULT_APPROVAL_CONFIG);
+                  notify("info", "Penanda tangan dikembalikan ke default.");
+                }}
+              />
+            )}
+
+            {activeNav === "settings" && (
+              <SettingsView
+                settings={settings}
+                onChange={(next) => {
+                  setSettings(next);
+                  const res = saveSettings(next);
+                  if (!res.ok && res.error) notify("error", res.error);
+                }}
+                onExportBackup={handleExportBackup}
+                onImportBackup={handleImportBackup}
+                onNotify={notify}
+              />
+            )}
+          </main>
+        )}
       </div>
 
       <PrintDocument

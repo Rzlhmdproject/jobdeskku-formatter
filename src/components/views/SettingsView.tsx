@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import { Download, Upload } from "lucide-react";
 import type { AppSettings, ExportFont } from "@/types/jobdesk";
 import { DEFAULT_GEMINI_MODEL } from "@/lib/constants";
@@ -21,7 +21,7 @@ export function SettingsView({
   onImportBackup,
   onNotify,
 }: SettingsViewProps) {
-  const importRef = useRef<HTMLInputElement | null>(null);
+  const importRef = useRefSafe();
 
   const handleImportFile = async (file: File) => {
     try {
@@ -44,7 +44,7 @@ export function SettingsView({
   return (
     <div className="max-w-3xl mx-auto space-y-5">
       <div>
-        <h1 className="text-[20px] font-semibold tracking-tight text-slate-900">
+        <h1 className="text-[22px] font-bold tracking-tight text-slate-900">
           Pengaturan
         </h1>
         <p className="text-[13px] text-slate-500 mt-0.5">
@@ -52,8 +52,8 @@ export function SettingsView({
         </p>
       </div>
 
-      <section className="ui-card rounded-lg p-5 space-y-3">
-        <h2 className="text-[13.5px] font-semibold text-slate-900">
+      <section className="ui-card rounded-xl p-5 space-y-3">
+        <h2 className="text-[14px] font-semibold text-slate-900">
           Validasi Standar Perusahaan
         </h2>
         <label className="flex items-start gap-3 cursor-pointer">
@@ -66,21 +66,21 @@ export function SettingsView({
                 enforceStandardClosingPoints: e.target.checked,
               })
             }
-            className="mt-1 accent-[#1D4ED8] w-4 h-4"
+            className="mt-1 accent-[#2563EB] w-4 h-4"
           />
           <div>
             <div className="text-[13px] font-medium text-slate-900">
               Wajibkan poin baku penutup, LPJ mingguan, dan Ms. Office
             </div>
             <p className="text-[12px] text-slate-500 mt-0.5 leading-relaxed">
-              Otomatis menjaga 3 poin baku Tugas Utama, poin Laporan Pertanggung Jawaban (LPJ) mingguan, standar &ldquo;Sehat jasmani dan rohani&rdquo;, serta Hard Skill *Ms. Office*.
+              Otomatis menjaga 3 poin baku Tugas Utama, poin Laporan Pertanggung Jawaban (LPJ) mingguan, standar &ldquo;Sehat jasmani dan rohani&rdquo;, serta <em>Hard Skill Ms. Office</em>.
             </p>
           </div>
         </label>
       </section>
 
-      <section className="ui-card rounded-lg p-5 space-y-3">
-        <h2 className="text-[13.5px] font-semibold text-slate-900">
+      <section className="ui-card rounded-xl p-5 space-y-3">
+        <h2 className="text-[14px] font-semibold text-slate-900">
           Tipografi & Default Dokumen Baru
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -96,7 +96,7 @@ export function SettingsView({
                   exportFont: e.target.value as ExportFont,
                 })
               }
-              className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
+              className="ui-input w-full h-9 rounded-lg px-3 text-[13px]"
             >
               <option value="Arial Narrow">Arial Narrow 12 pt (Template Asli)</option>
               <option value="Arial">Arial 12 pt</option>
@@ -114,7 +114,7 @@ export function SettingsView({
               onChange={(e) =>
                 onChange({ ...settings, defaultBadanUsaha: e.target.value })
               }
-              className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
+              className="ui-input w-full h-9 rounded-lg px-3 text-[13px]"
             />
           </div>
           <div>
@@ -127,7 +127,7 @@ export function SettingsView({
               onChange={(e) =>
                 onChange({ ...settings, defaultRevisi: e.target.value })
               }
-              className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
+              className="ui-input w-full h-9 rounded-lg px-3 text-[13px]"
             />
           </div>
           <div>
@@ -140,14 +140,14 @@ export function SettingsView({
               onChange={(e) =>
                 onChange({ ...settings, defaultBerlakuTanggal: e.target.value })
               }
-              className="ui-input w-full h-9 rounded-md px-3 text-[13px]"
+              className="ui-input w-full h-9 rounded-lg px-3 text-[13px]"
             />
           </div>
         </div>
       </section>
 
-      <section className="ui-card rounded-lg p-5 space-y-3">
-        <h2 className="text-[13.5px] font-semibold text-slate-900">
+      <section className="ui-card rounded-xl p-5 space-y-3">
+        <h2 className="text-[14px] font-semibold text-slate-900">
           Backup & Restore Data Lokal
         </h2>
         <p className="text-[12.5px] text-slate-600 leading-relaxed">
@@ -157,7 +157,7 @@ export function SettingsView({
           <button
             type="button"
             onClick={onExportBackup}
-            className="btn-secondary h-9 px-3.5 rounded-md text-[12.5px] font-medium inline-flex items-center gap-1.5"
+            className="btn-secondary h-9 px-3.5 rounded-lg text-[12.5px] font-medium inline-flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5 text-slate-500" />
             Export Backup (.json)
@@ -175,7 +175,7 @@ export function SettingsView({
           <button
             type="button"
             onClick={() => importRef.current?.click()}
-            className="btn-secondary h-9 px-3.5 rounded-md text-[12.5px] font-medium inline-flex items-center gap-1.5"
+            className="btn-secondary h-9 px-3.5 rounded-lg text-[12.5px] font-medium inline-flex items-center gap-1.5"
           >
             <Upload className="w-3.5 h-3.5 text-slate-500" />
             Import Backup (.json)
@@ -183,8 +183,8 @@ export function SettingsView({
         </div>
       </section>
 
-      <section className="ui-card rounded-lg p-5 space-y-2">
-        <h2 className="text-[13.5px] font-semibold text-slate-900">
+      <section className="ui-card rounded-xl p-5 space-y-2">
+        <h2 className="text-[14px] font-semibold text-slate-900">
           Konfigurasi Gemini API (Server-Side)
         </h2>
         <ul className="text-[12.5px] text-slate-600 space-y-1 pl-4 list-disc">
@@ -199,4 +199,8 @@ export function SettingsView({
       </section>
     </div>
   );
+}
+
+function useRefSafe() {
+  return React.useRef<HTMLInputElement | null>(null);
 }

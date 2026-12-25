@@ -15,8 +15,9 @@ const KEYS = {
   HISTORY: "jobdeskku_history_v1",
   TEMPLATES: "jobdeskku_templates_v1",
   APPROVAL: "jobdeskku_approval_v1",
-  SETTINGS: "jobdeskku_settings_v1",
-  DRAFT: "jobdeskku_draft_v3",
+  // Bumped to v4 so stale "Arial" from v1/v2 migrates cleanly to "Arial Narrow"
+  SETTINGS: "jobdeskku_settings_v4",
+  DRAFT: "jobdeskku_draft_v4",
 };
 
 export interface StorageResult {
@@ -104,7 +105,7 @@ export function clearDraft(): void {
 }
 
 export interface BackupPayload {
-  version: 3;
+  version: 4;
   exportedAt: string;
   history: HistoryItem[];
   templates: CompanyTemplate[];
@@ -114,7 +115,7 @@ export interface BackupPayload {
 
 export function buildBackupPayload(): BackupPayload {
   return {
-    version: 3,
+    version: 4,
     exportedAt: new Date().toISOString(),
     history: loadHistory(),
     templates: loadTemplates(),

@@ -45,13 +45,17 @@ const NONE_BORDERS = {
   insideVertical: NO_BORDER,
 };
 
-// A4 = 11906 x 16838 twips. Margins L/R = 1140 twips (~20mm) => printable width = 9626 twips.
+// A4 = 11906 x 16838 twips. L/R margin = 1140 twips (~20mm) => printable width = 9626 twips.
 const CONTENT_WIDTH = 9626;
 const FONT_SIZE_12PT = 24; // 12pt in Word half-points
-const HEADER_COL_WIDTHS = [1925, 4428, 1636, 1637]; // sum = 9626 (20% | 46% | 17% | 17%)
-const TUGAS_COL_WIDTHS = [625, 7380, 1621]; // sum = 9626 (~6.5% | 76.7% | 16.8% matching template 9.8:116.2:25.4mm)
-const IDENTITY_COL_WIDTHS = [480, 3250, 260, 5636]; // sum = 9626
-const SIG_COL_WIDTHS = [4043, 1540, 4043]; // sum = 9626
+const HEADER_COL_WIDTHS = [1925, 4428, 1636, 1637];
+const TUGAS_COL_WIDTHS = [625, 7380, 1621]; // ~6.5% | 76.7% | 16.8%
+const IDENTITY_COL_WIDTHS = [480, 3250, 260, 5636];
+const SIG_COL_WIDTHS = [4043, 1540, 4043];
+
+function fontObj(font: string) {
+  return { ascii: font, hAnsi: font, cs: font, eastAsia: font };
+}
 
 function dataUrlToUint8Array(dataUrl: string): Uint8Array | null {
   try {
@@ -78,7 +82,7 @@ function buildTextRuns(
     return [
       new TextRun({
         text: "",
-        font,
+        font: fontObj(font),
         size: options.size ?? FONT_SIZE_12PT,
         bold: options.bold ?? false,
         italics: options.forceItalic ?? false,
@@ -90,7 +94,7 @@ function buildTextRuns(
     (seg) =>
       new TextRun({
         text: seg.text,
-        font,
+        font: fontObj(font),
         size: options.size ?? FONT_SIZE_12PT,
         bold: options.bold ?? false,
         italics: options.forceItalic ? true : seg.italic,
@@ -132,7 +136,7 @@ function sectionHeading(letter: string, title: string, font: string): Paragraph 
       new TextRun({
         text: `${letter}.  ${title}`,
         bold: true,
-        font,
+        font: fontObj(font),
         size: FONT_SIZE_12PT,
         color: "000000",
       }),
@@ -332,9 +336,9 @@ async function buildHeaderTable(
               new Paragraph({
                 spacing: { before: 0, after: 0 },
                 children: [
-                  new TextRun({ children: [PageNumber.CURRENT], font, size: FONT_SIZE_12PT, color: "000000" }),
-                  new TextRun({ text: " dari ", font, size: FONT_SIZE_12PT, color: "000000" }),
-                  new TextRun({ children: [PageNumber.TOTAL_PAGES], font, size: FONT_SIZE_12PT, color: "000000" }),
+                  new TextRun({ children: [PageNumber.CURRENT], font: fontObj(font), size: FONT_SIZE_12PT, color: "000000" }),
+                  new TextRun({ text: " dari ", font: fontObj(font), size: FONT_SIZE_12PT, color: "000000" }),
+                  new TextRun({ children: [PageNumber.TOTAL_PAGES], font: fontObj(font), size: FONT_SIZE_12PT, color: "000000" }),
                 ],
               }),
             ],
@@ -384,7 +388,7 @@ function bulletItem(text: string, font: string): Paragraph {
     indent: { left: 760, hanging: 240 },
     spacing: { before: 15, after: 30, line: 250 },
     children: [
-      new TextRun({ text: "●  ", font, size: 18, color: "000000" }),
+      new TextRun({ text: "●  ", font: fontObj(font), size: 18, color: "000000" }),
       ...buildTextRuns(text, font, { size: FONT_SIZE_12PT }),
     ],
   });
@@ -464,7 +468,7 @@ export async function exportJobdeskToDocx(params: {
               spacing: { before: 15, after: 35, line: 250 },
               alignment: AlignmentType.JUSTIFIED,
               children: [
-                new TextRun({ text: `${idx + 1}.  `, font, size: FONT_SIZE_12PT, color: "000000" }),
+                new TextRun({ text: `${idx + 1}.  `, font: fontObj(font), size: FONT_SIZE_12PT, color: "000000" }),
                 ...buildTextRuns(w, font, { size: FONT_SIZE_12PT }),
               ],
             })
@@ -604,7 +608,7 @@ export async function exportJobdeskToDocx(params: {
       default: {
         document: {
           run: {
-            font,
+            font: fontObj(font),
             size: FONT_SIZE_12PT,
             color: "000000",
           },
@@ -620,11 +624,11 @@ export async function exportJobdeskToDocx(params: {
               height: 16838,
             },
             margin: {
-              top: 2100, // ~37mm gives clean clearance beneath 4-row 12pt header table
+              top: 2100,
               bottom: 1140,
               left: 1140,
               right: 1140,
-              header: 220, // ~3.9mm matching template
+              header: 220,
               footer: 220,
             },
           },

@@ -39,7 +39,7 @@ interface DocumentPreviewProps {
 function getFontStack(font: ExportFont): string {
   switch (font) {
     case "Arial Narrow":
-      return '"Arial Narrow", "Liberation Sans Narrow", "Roboto Condensed", Arial, sans-serif';
+      return '"Arial Narrow", var(--font-condensed), "Liberation Sans Narrow", Arial, sans-serif';
     case "Times New Roman":
       return '"Times New Roman", Times, serif';
     case "Calibri":

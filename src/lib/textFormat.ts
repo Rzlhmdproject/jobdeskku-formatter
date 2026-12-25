@@ -6,38 +6,59 @@ export interface TextSegment {
 }
 
 /**
- * Parses single-asterisk markdown italics (*term*) into styled segments.
- * Example: "Mengelola *marketplace* dan *Return on Ad Spend* (ROAS)"
+ * Parses *italic* (and accidental **italic**) markers cleanly into styled segments.
+ * Guarantees NO stray literal asterisks (*) leak into rendered UI or exported DOCX.
  */
 export function parseItalicSegments(input: string): TextSegment[] {
   if (!input) return [];
+  // Normalize accidental double/triple asterisks from LLM outputs to single asterisk
+  const normalized = input.replace(/\*{2,}/g, "*");
   const regex = /\*([^*\n]+)\*/g;
   const segments: TextSegment[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
 
-  while ((match = regex.exec(input)) !== null) {
+  while ((match = regex.exec(normalized)) !== null) {
     if (match.index > lastIndex) {
-      segments.push({ text: input.slice(lastIndex, match.index), italic: false });
+      const plain = normalized.slice(lastIndex, match.index).replace(/\*/g, "");
+      if (plain) segments.push({ text: plain, italic: false });
     }
-    segments.push({ text: match[1], italic: true });
+    const ital = match[1].replace(/\*/g, "");
+    if (ital) segments.push({ text: ital, italic: true });
     lastIndex = regex.lastIndex;
   }
 
-  if (lastIndex < input.length) {
-    segments.push({ text: input.slice(lastIndex), italic: false });
+  if (lastIndex < normalized.length) {
+    const tail = normalized.slice(lastIndex).replace(/\*/g, "");
+    if (tail) segments.push({ text: tail, italic: false });
   }
 
-  return segments.length > 0 ? segments : [{ text: input, italic: false }];
+  return segments.length > 0 ? segments : [{ text: normalized.replace(/\*/g, ""), italic: false }];
 }
 
 export function stripItalicMarkers(input: string): string {
-  return input.replace(/\*([^*\n]+)\*/g, "$1");
+  return input.replace(/\*/g, "");
 }
 
-/**
- * Safe abbreviations commonly understood or Indonesian entity codes that don't need flagging.
- */
+export function countItalicTerms(data: JobdeskData): number {
+  const all = [
+    data.identitas.nama_jabatan,
+    data.identitas.divisi,
+    data.identitas.atasan_langsung,
+    data.identitas.bawahan_langsung,
+    data.ringkasan_pekerjaan,
+    ...data.tugas_utama,
+    ...data.administrasi,
+    ...data.laporan,
+    ...data.wewenang,
+    data.kualifikasi.pendidikan,
+    data.kualifikasi.pengalaman,
+    ...data.kualifikasi.soft_skill,
+    ...data.kualifikasi.hard_skill,
+  ].join(" ");
+  return parseItalicSegments(all).filter((s) => s.italic).length;
+}
+
 const IGNORED_ACRONYMS = new Set([
   "PT",
   "CV",
@@ -63,10 +84,6 @@ const IGNORED_ACRONYMS = new Set([
   "XLSX",
 ]);
 
-/**
- * Scans entire JobdeskData for standalone ALL-CAPS acronyms (2–6 letters)
- * that do not appear inside parentheses `(...)` as an explanation anywhere in the document.
- */
 export function detectUnexplainedAcronyms(data: JobdeskData): string[] {
   const combined = [
     data.identitas.nama_jabatan,
@@ -86,7 +103,6 @@ export function detectUnexplainedAcronyms(data: JobdeskData): string[] {
     .join(" ")
     .replace(/\*/g, "");
 
-  // Collect acronyms that ARE explained inside parentheses like "(KPI)" or "(SKU / Stock)"
   const explained = new Set<string>();
   const parenRegex = /\(([^)]{2,40})\)/g;
   let pm: RegExpExecArray | null;
@@ -110,9 +126,6 @@ export function detectUnexplainedAcronyms(data: JobdeskData): string[] {
   return Array.from(found).sort();
 }
 
-/**
- * Counts meaningful bullet/row lines inside raw input text for 1:1 fidelity comparison.
- */
 export function countRawSourcePoints(rawText: string): number {
   const lines = rawText
     .split(/\r?\n/)
@@ -126,9 +139,6 @@ export function countRawSourcePoints(rawText: string): number {
   return bulletLines.length > 0 ? bulletLines.length : lines.length;
 }
 
-/**
- * Compresses an uploaded logo image to max width 300px to protect localStorage quota.
- */
 export function compressImageToDataUrl(
   file: File,
   maxWidth = 300
@@ -161,9 +171,6 @@ export function compressImageToDataUrl(
   });
 }
 
-/**
- * Measures a dataURL image so DOCX ImageRun preserves native aspect ratio.
- */
 export function getImageDimensions(
   dataUrl: string
 ): Promise<{ width: number; height: number }> {

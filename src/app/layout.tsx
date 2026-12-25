@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Roboto_Condensed } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -8,10 +8,18 @@ const inter = Inter({
   weight: ["400", "500", "600", "700"],
 });
 
+// Crisp condensed sans fallback so "Arial Narrow" visually looks condensed on every OS/browser
+const robotoCondensed = Roboto_Condensed({
+  subsets: ["latin"],
+  variable: "--font-condensed",
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+});
+
 export const metadata: Metadata = {
-  title: "Jobdeskku Formatter — Penyusun Deskripsi Jabatan Standar Perusahaan",
+  title: "Jobdeskku — Studio Deskripsi Jabatan Standar Perusahaan",
   description:
-    "Ruang kerja Organization Development untuk menyusun Deskripsi Jabatan resmi sesuai template perusahaan, lengkap dengan inline editing, export DOCX, dan Print PDF.",
+    "Studio modern untuk menyusun Deskripsi Jabatan resmi berformat Arial Narrow 12 pt dengan cetak miring istilah bahasa Inggris, ekspor DOCX presisi, dan Print PDF.",
 };
 
 export default function RootLayout({
@@ -20,8 +28,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={inter.variable}>
-      <body className="font-sans antialiased text-[#0F172A] bg-[#F4F5F7] selection:bg-blue-100 selection:text-blue-900">
+    <html lang="id" className={`${inter.variable} ${robotoCondensed.variable}`}>
+      <body className="font-sans antialiased text-[#111827] bg-[#ECEEF2] selection:bg-indigo-100 selection:text-indigo-900">
         {children}
       </body>
     </html>
