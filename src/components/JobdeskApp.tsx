@@ -619,28 +619,28 @@ export function JobdeskApp() {
                 </div>
 
                 {/* Big KPI Readouts */}
-                <div className="grid grid-cols-3 gap-6 sm:gap-10">
-                  <div>
-                    <div className="text-[11.5px] text-[#D8D3C6]/70">
+                <div className="grid grid-cols-3 gap-4 sm:gap-8">
+                  <div className="sm:pl-6 sm:border-l sm:border-white/10">
+                    <div className="text-[11px] uppercase tracking-wider text-[#D8D3C6]/65">
                       Poin Sumber
                     </div>
-                    <div className="text-[28px] sm:text-[34px] font-semibold tracking-tight text-[#F7F5EE] tabular-nums leading-tight">
+                    <div className="text-[28px] sm:text-[34px] font-semibold tracking-tight text-[#F7F5EE] tabular-nums leading-tight mt-0.5">
                       {rawPoints}
                     </div>
                   </div>
-                  <div>
-                    <div className="text-[11.5px] text-[#D8D3C6]/70">
+                  <div className="pl-4 sm:pl-6 border-l border-white/10">
+                    <div className="text-[11px] uppercase tracking-wider text-[#D8D3C6]/65">
                       Total Output
                     </div>
-                    <div className="text-[28px] sm:text-[34px] font-semibold tracking-tight text-[#F7F5EE] tabular-nums leading-tight">
+                    <div className="text-[28px] sm:text-[34px] font-semibold tracking-tight text-[#F7F5EE] tabular-nums leading-tight mt-0.5">
                       {totalOutputPoints}
                     </div>
                   </div>
-                  <div>
-                    <div className="text-[11.5px] text-[#D8D3C6]/70">
+                  <div className="pl-4 sm:pl-6 border-l border-white/10">
+                    <div className="text-[11px] uppercase tracking-wider text-[#D8D3C6]/65">
                       Istilah <em className="italic">Italic</em>
                     </div>
-                    <div className="text-[28px] sm:text-[34px] font-semibold tracking-tight text-[#F7F5EE] tabular-nums leading-tight">
+                    <div className="text-[28px] sm:text-[34px] font-semibold tracking-tight text-[#F7F5EE] tabular-nums leading-tight mt-0.5">
                       {italicCount}
                     </div>
                   </div>
@@ -830,76 +830,97 @@ export function JobdeskApp() {
                     </div>
                   )}
 
-                  {/* Metadata Inputs */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                    <input
-                      type="text"
-                      value={metadata.namaPosisi}
-                      onChange={(e) =>
-                        setMetadata((prev) => ({ ...prev, namaPosisi: e.target.value }))
-                      }
-                      placeholder="Nama Posisi (mis. Leader Logistic)"
-                      className="glass-field h-10 rounded-full px-4 text-[13px]"
-                    />
-                    <input
-                      type="text"
-                      value={metadata.badanUsaha}
-                      onChange={(e) =>
-                        setMetadata((prev) => ({ ...prev, badanUsaha: e.target.value }))
-                      }
-                      placeholder="Nama Badan Usaha"
-                      className="glass-field h-10 rounded-full px-4 text-[13px]"
-                    />
-                    <input
-                      type="text"
-                      value={metadata.nomorDokumen}
-                      onChange={(e) =>
-                        setMetadata((prev) => ({ ...prev, nomorDokumen: e.target.value }))
-                      }
-                      placeholder="Nomor Dokumen (001/JD-...)"
-                      className="glass-field h-10 rounded-full px-4 text-[12.5px]"
-                    />
-                    <div className="grid grid-cols-2 gap-2">
+                  {/* Metadata Inputs with crisp micro-labels */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div>
+                      <label className="field-label">Nama Posisi</label>
                       <input
                         type="text"
-                        value={metadata.revisi}
+                        value={metadata.namaPosisi}
                         onChange={(e) =>
-                          setMetadata((prev) => ({ ...prev, revisi: e.target.value }))
+                          setMetadata((prev) => ({ ...prev, namaPosisi: e.target.value }))
                         }
-                        placeholder="Revisi"
-                        className="glass-field h-10 rounded-full px-3.5 text-[12.5px]"
-                      />
-                      <input
-                        type="text"
-                        value={metadata.berlakuTanggal}
-                        onChange={(e) =>
-                          setMetadata((prev) => ({
-                            ...prev,
-                            berlakuTanggal: e.target.value,
-                          }))
-                        }
-                        placeholder="31/12/2026"
-                        className="glass-field h-10 rounded-full px-3.5 text-[12px]"
+                        placeholder="mis. Leader Logistic"
+                        className="glass-field w-full h-10 rounded-full px-4 text-[13px]"
                       />
                     </div>
-                    <input
-                      type="text"
-                      value={notes.divisi}
-                      onChange={(e) =>
-                        setNotes((prev) => ({ ...prev, divisi: e.target.value }))
-                      }
-                      placeholder="Divisi"
-                      className="glass-field h-10 rounded-full px-4 text-[12.5px]"
-                    />
-                    <input
-                      type="text"
-                      value={notes.atasanLangsung}
-                      onChange={(e) =>
-                        setNotes((prev) => ({ ...prev, atasanLangsung: e.target.value }))
-                      }
-                      placeholder="Atasan Langsung"
-                      className="glass-field h-10 rounded-full px-4 text-[12.5px]"
-                    />
+                    <div>
+                      <label className="field-label">Nama Badan Usaha</label>
+                      <input
+                        type="text"
+                        value={metadata.badanUsaha}
+                        onChange={(e) =>
+                          setMetadata((prev) => ({ ...prev, badanUsaha: e.target.value }))
+                        }
+                        placeholder="mis. PT Satu Media Indonesia"
+                        className="glass-field w-full h-10 rounded-full px-4 text-[13px]"
+                      />
+                    </div>
+                    <div>
+                      <label className="field-label">Nomor Dokumen</label>
+                      <input
+                        type="text"
+                        value={metadata.nomorDokumen}
+                        onChange={(e) =>
+                          setMetadata((prev) => ({ ...prev, nomorDokumen: e.target.value }))
+                        }
+                        placeholder="001/JD-..."
+                        className="glass-field w-full h-10 rounded-full px-4 text-[12.5px]"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="field-label">Revisi</label>
+                        <input
+                          type="text"
+                          value={metadata.revisi}
+                          onChange={(e) =>
+                            setMetadata((prev) => ({ ...prev, revisi: e.target.value }))
+                          }
+                          placeholder="00"
+                          className="glass-field w-full h-10 rounded-full px-3.5 text-[12.5px]"
+                        />
+                      </div>
+                      <div>
+                        <label className="field-label">Berlaku Tanggal</label>
+                        <input
+                          type="text"
+                          value={metadata.berlakuTanggal}
+                          onChange={(e) =>
+                            setMetadata((prev) => ({
+                              ...prev,
+                              berlakuTanggal: e.target.value,
+                            }))
+                          }
+                          placeholder="31/12/2026"
+                          className="glass-field w-full h-10 rounded-full px-3.5 text-[12px]"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="field-label">Divisi</label>
+                      <input
+                        type="text"
+                        value={notes.divisi}
+                        onChange={(e) =>
+                          setNotes((prev) => ({ ...prev, divisi: e.target.value }))
+                        }
+                        placeholder="mis. Operasional & Gudang"
+                        className="glass-field w-full h-10 rounded-full px-4 text-[12.5px]"
+                      />
+                    </div>
+                    <div>
+                      <label className="field-label">Atasan Langsung</label>
+                      <input
+                        type="text"
+                        value={notes.atasanLangsung}
+                        onChange={(e) =>
+                          setNotes((prev) => ({ ...prev, atasanLangsung: e.target.value }))
+                        }
+                        placeholder="Chief Executive Officer (CEO)"
+                        className="glass-field w-full h-10 rounded-full px-4 text-[12.5px]"
+                      />
+                    </div>
                   </div>
 
                   {/* Level Jabatan Pills + Logo */}
@@ -1095,6 +1116,11 @@ export function JobdeskApp() {
                     font={settings.exportFont}
                     onChange={setJobdesk}
                     onMetadataChange={setMetadata}
+                    onApprovalChange={(next) => {
+                      setApproval(next);
+                      const res = saveApprovalConfig(next);
+                      if (!res.ok && res.error) notify("error", res.error);
+                    }}
                     onLoadSample={handleLoadSample}
                   />
                 </div>

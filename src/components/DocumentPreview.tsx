@@ -9,6 +9,9 @@ import {
   ArrowUp,
   ArrowDown,
   ArrowRightLeft,
+  Pencil,
+  Eye,
+  Italic,
 } from "lucide-react";
 import type {
   ApprovalConfig,
@@ -33,6 +36,7 @@ interface DocumentPreviewProps {
   font?: ExportFont;
   onChange: (next: JobdeskData) => void;
   onMetadataChange: (next: JobdeskMetadata) => void;
+  onApprovalChange: (next: ApprovalConfig) => void;
   onLoadSample: () => void;
 }
 
@@ -49,49 +53,72 @@ function getFontStack(font: ExportFont): string {
   }
 }
 
-interface EditableDocCellProps {
+interface EditableFieldProps {
   value: string;
+  editMode: boolean;
   placeholder?: string;
-  align?: "left" | "justify";
+  align?: "left" | "justify" | "center";
+  bold?: boolean;
+  italic?: boolean;
+  singleLine?: boolean;
   onChange: (val: string) => void;
 }
 
-function EditableDocCell({
+function EditableField({
   value,
+  editMode,
   placeholder,
   align = "left",
+  bold = false,
+  italic = false,
+  singleLine = false,
   onChange,
-}: EditableDocCellProps) {
-  const [editing, setEditing] = useState(false);
+}: EditableFieldProps) {
+  const alignCls =
+    align === "justify"
+      ? "text-justify"
+      : align === "center"
+        ? "text-center"
+        : "text-left";
+  const weightCls = bold ? "font-bold" : "";
+  const styleCls = italic ? "italic" : "";
 
-  if (editing || !value.trim()) {
+  if (!editMode) {
+    if (!value.trim()) {
+      return <span className={`block text-stone-400 ${alignCls}`}>-</span>;
+    }
     return (
-      <AutoTextarea
-        autoFocus={editing}
+      <div
+        className={`w-full px-1 py-0.5 leading-[1.35] ${alignCls} ${weightCls} ${styleCls}`}
+      >
+        <ItalicText text={value} />
+      </div>
+    );
+  }
+
+  const fieldCls = `w-full px-1.5 py-0.5 rounded-[3px] leading-[1.35] bg-transparent hover:bg-[#FEFCE8]/75 focus:bg-[#FEFCE8] border border-transparent hover:border-stone-300 focus:border-amber-500/80 focus:outline-none text-black transition-colors ${alignCls} ${weightCls} ${styleCls}`;
+
+  if (singleLine) {
+    return (
+      <input
+        type="text"
         value={value}
         placeholder={placeholder}
-        onFocus={() => setEditing(true)}
-        onBlur={() => setEditing(false)}
         onChange={(e) => onChange(e.target.value)}
-        className={`doc-edit w-full px-1 py-0.5 leading-[1.35] ${
-          align === "justify" ? "text-justify" : "text-left"
-        }`}
+        className={fieldCls}
         style={{ fontSize: "inherit", fontFamily: "inherit" }}
       />
     );
   }
 
   return (
-    <button
-      type="button"
-      onClick={() => setEditing(true)}
-      className={`doc-edit w-full px-1 py-0.5 leading-[1.35] cursor-text ${
-        align === "justify" ? "text-justify" : "text-left"
-      }`}
-      title="Klik untuk mengedit (gunakan *kata* untuk cetak miring)"
-    >
-      <ItalicText text={value} />
-    </button>
+    <AutoTextarea
+      value={value}
+      placeholder={placeholder}
+      onChange={(e) => onChange(e.target.value)}
+      className={fieldCls}
+      style={{ fontSize: "inherit", fontFamily: "inherit" }}
+    />
   );
 }
 
@@ -102,26 +129,29 @@ export function DocumentPreview({
   font = "Arial Narrow",
   onChange,
   onMetadataChange,
+  onApprovalChange,
   onLoadSample,
 }: DocumentPreviewProps) {
+  const [editMode, setEditMode] = useState(true);
+
   if (!data) {
     return (
-      <div className="max-w-[794px] mx-auto bg-white border border-[#E4E6EB] rounded-lg shadow-panel px-8 py-20 text-center">
-        <div className="w-11 h-11 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center mx-auto mb-4">
-          <FileText className="w-5 h-5 text-slate-500" />
+      <div className="max-w-[820px] mx-auto bg-white border border-[#E4E6EB] rounded-2xl shadow-sm px-8 py-16 text-center text-black">
+        <div className="w-11 h-11 rounded-xl bg-stone-100 border border-stone-200 flex items-center justify-center mx-auto mb-3">
+          <FileText className="w-5 h-5 text-stone-500" />
         </div>
-        <h2 className="text-[16px] font-semibold text-slate-900">
-          Dokumen Deskripsi Jabatan masih kosong
+        <h2 className="text-[16px] font-semibold text-stone-900">
+          Lembar Deskripsi Jabatan masih kosong
         </h2>
-        <p className="text-[13.5px] text-slate-500 max-w-md mx-auto mt-1.5 leading-relaxed">
-          Isi metadata posisi dan unggah file mentah *Job Analysis* di panel kanan, lalu tekan{" "}
-          <span className="font-medium text-slate-800">Generate Dokumen</span>.
+        <p className="text-[13.5px] text-stone-500 max-w-md mx-auto mt-1.5 leading-relaxed">
+          Unggah file mentah di atas lalu tekan{" "}
+          <span className="font-semibold text-stone-800">Generate Dokumen</span>, atau muat contoh untuk langsung mencoba fitur edit.
         </p>
-        <div className="mt-6">
+        <div className="mt-5">
           <button
             type="button"
             onClick={onLoadSample}
-            className="sheet-btn h-9 px-4 rounded-full text-[13px] font-semibold transition-colors"
+            className="sheet-btn h-9 px-5 rounded-full text-[13px] font-semibold transition-colors"
           >
             Muat Contoh E-Commerce Manager
           </button>
@@ -191,6 +221,29 @@ export function DocumentPreview({
     });
   };
 
+  const wrapSelectionItalic = () => {
+    const el = document.activeElement;
+    if (
+      el instanceof HTMLTextAreaElement ||
+      el instanceof HTMLInputElement
+    ) {
+      const start = el.selectionStart ?? 0;
+      const end = el.selectionEnd ?? 0;
+      if (start === end) return;
+      const selected = el.value.slice(start, end);
+      const next =
+        el.value.slice(0, start) + `*${selected}*` + el.value.slice(end);
+      const setter = Object.getOwnPropertyDescriptor(
+        el instanceof HTMLTextAreaElement
+          ? HTMLTextAreaElement.prototype
+          : HTMLInputElement.prototype,
+        "value"
+      )?.set;
+      setter?.call(el, next);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  };
+
   const restoreTugasStandards = () => {
     const norm = (s: string) =>
       s.replace(/\*/g, "").toLowerCase().replace(/\s+/g, " ");
@@ -246,15 +299,16 @@ export function DocumentPreview({
     ).filter((t) => t.key !== catKey);
 
     return safeList.map((item, idx) => (
-      <tr key={`${catKey}-${idx}`} className="group">
-        <td className="border border-black px-1.5 py-1 align-top w-[6.5%]">
+      <tr key={`${catKey}-${idx}`}>
+        <td className="border border-black px-1.5 py-1.5 align-top w-[6.5%]">
           {startNo + idx}.
         </td>
-        <td className="border border-black px-1 py-0.5 align-top w-[76.7%]">
-          <div className="flex items-start gap-1">
+        <td className="border border-black px-1.5 py-1 align-top w-[76.7%]">
+          <div className="flex items-start gap-1.5">
             <div className="flex-1 min-w-0">
-              <EditableDocCell
+              <EditableField
                 value={item}
+                editMode={editMode}
                 align="justify"
                 placeholder={
                   catKey === "administrasi"
@@ -264,13 +318,13 @@ export function DocumentPreview({
                 onChange={(val) => updateList(catKey, idx, val)}
               />
             </div>
-            {list.length > 0 && (
-              <div className="no-print opacity-0 group-hover:opacity-100 focus-within:opacity-100 flex items-center gap-0.5 pt-0.5 shrink-0 transition-opacity">
+            {editMode && list.length > 0 && (
+              <div className="no-print flex items-center gap-0.5 pt-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => moveRow(catKey, idx, -1)}
                   disabled={idx === 0}
-                  className="p-0.5 text-slate-400 hover:text-slate-800 disabled:opacity-25"
+                  className="p-0.5 rounded text-stone-500 hover:bg-stone-200 hover:text-stone-900 disabled:opacity-25"
                   title="Naikkan"
                 >
                   <ArrowUp className="w-3 h-3" />
@@ -279,7 +333,7 @@ export function DocumentPreview({
                   type="button"
                   onClick={() => moveRow(catKey, idx, 1)}
                   disabled={idx === list.length - 1}
-                  className="p-0.5 text-slate-400 hover:text-slate-800 disabled:opacity-25"
+                  className="p-0.5 rounded text-stone-500 hover:bg-stone-200 hover:text-stone-900 disabled:opacity-25"
                   title="Turunkan"
                 >
                   <ArrowDown className="w-3 h-3" />
@@ -287,18 +341,18 @@ export function DocumentPreview({
                 <div className="relative group/move">
                   <button
                     type="button"
-                    className="p-0.5 text-slate-400 hover:text-blue-700"
+                    className="p-0.5 rounded text-stone-500 hover:bg-blue-100 hover:text-blue-700"
                     title="Pindah kategori"
                   >
                     <ArrowRightLeft className="w-3 h-3" />
                   </button>
-                  <div className="hidden group-hover/move:block absolute right-0 top-full z-20 bg-white border border-slate-200 rounded shadow-md py-1 min-w-[115px] font-sans text-[11px]">
+                  <div className="hidden group-hover/move:block absolute right-0 top-full z-20 bg-white border border-stone-200 rounded-lg shadow-lg py-1 min-w-[125px] font-sans text-[11.5px]">
                     {nextTargets.map((t) => (
                       <button
                         key={t.key}
                         type="button"
                         onClick={() => moveCategory(catKey, idx, t.key)}
-                        className="w-full text-left px-2.5 py-1 hover:bg-slate-100 text-slate-700"
+                        className="w-full text-left px-3 py-1.5 hover:bg-stone-100 text-stone-800"
                       >
                         Ke {t.label}
                       </button>
@@ -308,7 +362,7 @@ export function DocumentPreview({
                 <button
                   type="button"
                   onClick={() => removeList(catKey, idx)}
-                  className="p-0.5 text-slate-400 hover:text-rose-600"
+                  className="p-0.5 rounded text-stone-400 hover:bg-rose-100 hover:text-rose-600"
                   title="Hapus poin"
                 >
                   <Trash2 className="w-3 h-3" />
@@ -323,13 +377,15 @@ export function DocumentPreview({
             className="border border-black px-1.5 py-1 text-center align-middle w-[16.8%]"
           >
             <div>{label}</div>
-            <button
-              type="button"
-              onClick={() => addList(catKey)}
-              className="no-print mt-1.5 inline-flex items-center gap-0.5 font-sans text-[10px] text-blue-700 hover:underline font-medium"
-            >
-              <Plus className="w-3 h-3" /> Baris
-            </button>
+            {editMode && (
+              <button
+                type="button"
+                onClick={() => addList(catKey)}
+                className="no-print mt-2 inline-flex items-center gap-0.5 font-sans text-[10.5px] text-blue-700 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded-full font-semibold"
+              >
+                <Plus className="w-3 h-3" /> Baris
+              </button>
+            )}
           </td>
         )}
       </tr>
@@ -337,17 +393,51 @@ export function DocumentPreview({
   };
 
   return (
-    <div className="max-w-[820px] mx-auto">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1 text-[12px] text-[#E5E0D5]">
-        <span>
-          Font aktif: <strong className="text-[#F7F5E8]">{font} 12 pt</strong> • Gunakan{" "}
-          <code className="px-1.5 py-0.5 bg-white/15 rounded text-[11px] text-[#F7F5E8]">*teks*</code> untuk cetak miring.
-        </span>
-        <div className="flex items-center gap-3">
+    <div className="max-w-[840px] mx-auto">
+      {/* Editor / Preview Mode Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3 px-1">
+        <div className="flex items-center gap-1 p-1 rounded-full bg-black/30 border border-white/15">
+          <button
+            type="button"
+            onClick={() => setEditMode(true)}
+            className={`h-8 px-3.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5 transition-all ${
+              editMode ? "ivory-pill" : "text-[#E5E0D5]/80 hover:text-white"
+            }`}
+          >
+            <Pencil className="w-3.5 h-3.5" />
+            Mode Edit
+          </button>
+          <button
+            type="button"
+            onClick={() => setEditMode(false)}
+            className={`h-8 px-3.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5 transition-all ${
+              !editMode ? "ivory-pill" : "text-[#E5E0D5]/80 hover:text-white"
+            }`}
+          >
+            <Eye className="w-3.5 h-3.5" />
+            Pratinjau Cetak
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#E5E0D5]">
+          {editMode && (
+            <button
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                wrapSelectionItalic();
+              }}
+              className="btn-secondary h-8 px-3 rounded-full text-[11.5px] font-semibold inline-flex items-center gap-1"
+              title="Blok kata di editor lalu klik untuk memiringkan (*kata*)"
+            >
+              <Italic className="w-3.5 h-3.5" />
+              Miringkan Blok
+            </button>
+          )}
           <button
             type="button"
             onClick={restoreTugasStandards}
-            className="inline-flex items-center gap-1 hover:text-white transition-colors"
+            className="btn-secondary h-8 px-3 rounded-full text-[11.5px] inline-flex items-center gap-1"
           >
             <RotateCcw className="w-3 h-3" />
             Poin Baku
@@ -355,7 +445,7 @@ export function DocumentPreview({
           <button
             type="button"
             onClick={restoreLaporanStandard}
-            className="inline-flex items-center gap-1 hover:text-white transition-colors"
+            className="btn-secondary h-8 px-3 rounded-full text-[11.5px] inline-flex items-center gap-1"
           >
             <RotateCcw className="w-3 h-3" />
             LPJ Baku
@@ -366,10 +456,10 @@ export function DocumentPreview({
       {/* Live A4 White Document Sheet */}
       <div className="overflow-x-auto pb-2">
         <article
-          className="bg-white text-black border border-[#D8DCE3] shadow-sheet rounded-[3px] px-5 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-9 min-w-[600px]"
+          className="bg-white text-black border border-[#E6E3D6] paper-shadow rounded-[6px] px-5 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-9 min-w-[620px]"
           style={{ fontFamily, fontSize: "12pt", lineHeight: 1.35 }}
         >
-          {/* 4x4 CORPORATE HEADER TABLE */}
+          {/* 4x4 CORPORATE HEADER TABLE (Fully Editable in Mode Edit) */}
           <table className="w-full table-fixed border-collapse border border-black mb-5">
             <tbody>
               <tr>
@@ -385,28 +475,46 @@ export function DocumentPreview({
                       className="max-h-14 max-w-[100px] mx-auto object-contain"
                     />
                   ) : (
-                    <span className="text-slate-400">Logo</span>
+                    <span className="text-stone-400">Logo</span>
                   )}
                 </td>
                 <td
                   rowSpan={2}
-                  className="border border-black w-[46%] text-center align-middle font-bold px-2 py-1"
+                  className="border border-black w-[46%] text-center align-middle px-2 py-1"
                 >
-                  {metadata.badanUsaha ||
-                    data.identitas.badan_usaha ||
-                    "Nama badan Usaha"}
+                  <EditableField
+                    value={metadata.badanUsaha || data.identitas.badan_usaha}
+                    editMode={editMode}
+                    singleLine
+                    bold
+                    align="center"
+                    placeholder="Nama badan Usaha"
+                    onChange={(val) => updateIdentitas("badan_usaha", val)}
+                  />
                 </td>
                 <td className="border border-black w-[17%] px-2 py-0.5">Nomor</td>
-                <td className="border border-black w-[17%] px-2 py-0.5 break-all">
-                  {metadata.nomorDokumen ||
-                    data.identitas.nomor_dokumen ||
-                    "000/JD-..."}
+                <td className="border border-black w-[17%] px-1 py-0.5">
+                  <EditableField
+                    value={metadata.nomorDokumen || data.identitas.nomor_dokumen}
+                    editMode={editMode}
+                    singleLine
+                    placeholder="000/JD-..."
+                    onChange={(val) => updateIdentitas("nomor_dokumen", val)}
+                  />
                 </td>
               </tr>
               <tr>
                 <td className="border border-black px-2 py-0.5">Revisi</td>
-                <td className="border border-black px-2 py-0.5">
-                  {metadata.revisi || "00"}
+                <td className="border border-black px-1 py-0.5">
+                  <EditableField
+                    value={metadata.revisi}
+                    editMode={editMode}
+                    singleLine
+                    placeholder="00"
+                    onChange={(val) =>
+                      onMetadataChange({ ...metadata, revisi: val })
+                    }
+                  />
                 </td>
               </tr>
               <tr>
@@ -415,13 +523,27 @@ export function DocumentPreview({
                   className="border border-black text-center align-middle px-2 py-1"
                 >
                   <div className="font-bold italic">JOB DESCRIPTION</div>
-                  <div className="font-bold">
-                    ({data.identitas.nama_jabatan || metadata.namaPosisi || "Nama Posisi"})
-                  </div>
+                  <EditableField
+                    value={data.identitas.nama_jabatan || metadata.namaPosisi}
+                    editMode={editMode}
+                    singleLine
+                    bold
+                    align="center"
+                    placeholder="(Nama Posisi)"
+                    onChange={(val) => updateIdentitas("nama_jabatan", val)}
+                  />
                 </td>
                 <td className="border border-black px-2 py-0.5">Berlaku Tanggal</td>
-                <td className="border border-black px-2 py-0.5">
-                  {metadata.berlakuTanggal || "31/12/2026"}
+                <td className="border border-black px-1 py-0.5">
+                  <EditableField
+                    value={metadata.berlakuTanggal}
+                    editMode={editMode}
+                    singleLine
+                    placeholder="31/12/2026"
+                    onChange={(val) =>
+                      onMetadataChange({ ...metadata, berlakuTanggal: val })
+                    }
+                  />
                 </td>
               </tr>
               <tr>
@@ -441,8 +563,10 @@ export function DocumentPreview({
                   <td className="w-[34%] py-0.5 align-top">Nama Jabatan</td>
                   <td className="w-4 py-0.5 text-center align-top">:</td>
                   <td className="py-0.5">
-                    <EditableDocCell
+                    <EditableField
                       value={data.identitas.nama_jabatan}
+                      editMode={editMode}
+                      singleLine
                       onChange={(val) => updateIdentitas("nama_jabatan", val)}
                     />
                   </td>
@@ -452,8 +576,10 @@ export function DocumentPreview({
                   <td className="py-0.5 align-top">Divisi</td>
                   <td className="py-0.5 text-center align-top">:</td>
                   <td className="py-0.5">
-                    <EditableDocCell
+                    <EditableField
                       value={data.identitas.divisi}
+                      editMode={editMode}
+                      singleLine
                       onChange={(val) => updateIdentitas("divisi", val)}
                     />
                   </td>
@@ -469,8 +595,10 @@ export function DocumentPreview({
                   <td className="py-0.5 pl-4 align-top">a.&nbsp;&nbsp;Atasan Langsung</td>
                   <td className="py-0.5 text-center align-top">:</td>
                   <td className="py-0.5">
-                    <EditableDocCell
+                    <EditableField
                       value={data.identitas.atasan_langsung}
+                      editMode={editMode}
+                      singleLine
                       onChange={(val) => updateIdentitas("atasan_langsung", val)}
                     />
                   </td>
@@ -480,8 +608,10 @@ export function DocumentPreview({
                   <td className="py-0.5 pl-4 align-top">b.&nbsp;&nbsp;Bawahan Langsung</td>
                   <td className="py-0.5 text-center align-top">:</td>
                   <td className="py-0.5">
-                    <EditableDocCell
+                    <EditableField
                       value={data.identitas.bawahan_langsung}
+                      editMode={editMode}
+                      singleLine
                       onChange={(val) => updateIdentitas("bawahan_langsung", val)}
                     />
                   </td>
@@ -494,8 +624,9 @@ export function DocumentPreview({
           <section className="mb-4">
             <h2 className="font-bold mb-1">B.&nbsp;&nbsp;RINGKASAN PEKERJAAN</h2>
             <div className="pl-4">
-              <EditableDocCell
+              <EditableField
                 value={data.ringkasan_pekerjaan}
+                editMode={editMode}
                 align="justify"
                 placeholder="Bertanggung jawab melakukan ..."
                 onChange={(val) =>
@@ -530,43 +661,48 @@ export function DocumentPreview({
             </table>
           </section>
 
-          {/* D. WEWENANG (Leader ke atas only) */}
+          {/* D. WEWENANG */}
           {isLeader && (
             <section className="mb-4">
               <div className="flex items-center justify-between mb-1">
                 <h2 className="font-bold">D.&nbsp;&nbsp;WEWENANG</h2>
-                <button
-                  type="button"
-                  onClick={() => addList("wewenang")}
-                  className="no-print font-sans inline-flex items-center gap-1 text-[11px] text-blue-700 hover:underline font-medium"
-                >
-                  <Plus className="w-3 h-3" /> Tambah Wewenang
-                </button>
+                {editMode && (
+                  <button
+                    type="button"
+                    onClick={() => addList("wewenang")}
+                    className="no-print font-sans inline-flex items-center gap-1 text-[11px] text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-0.5 rounded-full font-semibold"
+                  >
+                    <Plus className="w-3 h-3" /> Tambah Wewenang
+                  </button>
+                )}
               </div>
-              <div className="pl-5 space-y-1">
+              <div className="pl-5 space-y-1.5">
                 {data.wewenang.length === 0 ? (
-                  <p className="text-slate-400 italic">
+                  <p className="text-stone-400 italic">
                     Wewenang dituliskan untuk level leader ke atas.
                   </p>
                 ) : (
                   data.wewenang.map((item, idx) => (
-                    <div key={`wew-${idx}`} className="group flex items-start gap-2">
+                    <div key={`wew-${idx}`} className="flex items-start gap-2">
                       <span className="w-5 shrink-0 pt-0.5">{idx + 1}.</span>
                       <div className="flex-1 min-w-0">
-                        <EditableDocCell
+                        <EditableField
                           value={item}
+                          editMode={editMode}
                           align="justify"
                           onChange={(val) => updateList("wewenang", idx, val)}
                         />
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => removeList("wewenang", idx)}
-                        className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-600"
-                        aria-label="Hapus wewenang"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
+                      {editMode && (
+                        <button
+                          type="button"
+                          onClick={() => removeList("wewenang", idx)}
+                          className="p-1 text-stone-400 hover:text-rose-600"
+                          aria-label="Hapus wewenang"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   ))
                 )}
@@ -579,13 +715,14 @@ export function DocumentPreview({
             <h2 className="font-bold mb-1">
               {qualLetter}.&nbsp;&nbsp;KUALIFIKASI & KOMPETENSI
             </h2>
-            <div className="pl-4 space-y-1">
+            <div className="pl-4 space-y-1.5">
               <div className="grid grid-cols-[24px_185px_14px_1fr] items-start">
                 <span>1.</span>
                 <span>Pendidikan</span>
                 <span>:</span>
-                <EditableDocCell
+                <EditableField
                   value={data.kualifikasi.pendidikan}
+                  editMode={editMode}
                   onChange={(val) =>
                     onChange({
                       ...data,
@@ -599,8 +736,9 @@ export function DocumentPreview({
                 <span>2.</span>
                 <span>Pengalaman</span>
                 <span>:</span>
-                <EditableDocCell
+                <EditableField
                   value={data.kualifikasi.pengalaman}
+                  editMode={editMode}
                   onChange={(val) =>
                     onChange({
                       ...data,
@@ -617,11 +755,13 @@ export function DocumentPreview({
                   <span>:</span>
                   <span />
                 </div>
-                <div className="pl-9 flex items-start gap-2">
+                <div className="pl-9 flex items-start gap-2 mt-0.5">
                   <span className="text-[9pt] pt-1">●</span>
                   <div className="flex-1">
-                    <EditableDocCell
+                    <EditableField
                       value={data.kualifikasi.standar_fisik_mental}
+                      editMode={editMode}
+                      singleLine
                       onChange={(val) =>
                         onChange({
                           ...data,
@@ -644,29 +784,33 @@ export function DocumentPreview({
                     <span>:</span>
                     <span />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onChange({
-                        ...data,
-                        kualifikasi: {
-                          ...data.kualifikasi,
-                          soft_skill: [...data.kualifikasi.soft_skill, ""],
-                        },
-                      })
-                    }
-                    className="no-print font-sans text-[11px] text-blue-700 hover:underline font-medium inline-flex items-center gap-0.5"
-                  >
-                    <Plus className="w-3 h-3" /> Tambah
-                  </button>
+                  {editMode && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChange({
+                          ...data,
+                          kualifikasi: {
+                            ...data.kualifikasi,
+                            soft_skill: [...data.kualifikasi.soft_skill, ""],
+                          },
+                        })
+                      }
+                      className="no-print font-sans text-[11px] text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-0.5 rounded-full font-semibold inline-flex items-center gap-0.5"
+                    >
+                      <Plus className="w-3 h-3" /> Tambah
+                    </button>
+                  )}
                 </div>
-                <div className="pl-9 space-y-0.5">
+                <div className="pl-9 space-y-1 mt-0.5">
                   {data.kualifikasi.soft_skill.map((skill, idx) => (
-                    <div key={`ss-${idx}`} className="group flex items-start gap-2">
+                    <div key={`ss-${idx}`} className="flex items-start gap-2">
                       <span className="text-[9pt] pt-1">●</span>
                       <div className="flex-1 min-w-0">
-                        <EditableDocCell
+                        <EditableField
                           value={skill}
+                          editMode={editMode}
+                          singleLine
                           onChange={(val) => {
                             const next = [...data.kualifikasi.soft_skill];
                             next[idx] = val;
@@ -677,24 +821,26 @@ export function DocumentPreview({
                           }}
                         />
                       </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onChange({
-                            ...data,
-                            kualifikasi: {
-                              ...data.kualifikasi,
-                              soft_skill: data.kualifikasi.soft_skill.filter(
-                                (_, i) => i !== idx
-                              ),
-                            },
-                          })
-                        }
-                        className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-600"
-                        aria-label="Hapus soft skill"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
+                      {editMode && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onChange({
+                              ...data,
+                              kualifikasi: {
+                                ...data.kualifikasi,
+                                soft_skill: data.kualifikasi.soft_skill.filter(
+                                  (_, i) => i !== idx
+                                ),
+                              },
+                            })
+                          }
+                          className="p-1 text-stone-400 hover:text-rose-600"
+                          aria-label="Hapus soft skill"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -708,38 +854,41 @@ export function DocumentPreview({
                     <span>:</span>
                     <span />
                   </div>
-                  <div className="no-print font-sans flex items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={ensureMsOffice}
-                      className="text-[11px] text-slate-500 hover:text-slate-900"
-                    >
-                      + Ms. Office
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onChange({
-                          ...data,
-                          kualifikasi: {
-                            ...data.kualifikasi,
-                            hard_skill: [...data.kualifikasi.hard_skill, ""],
-                          },
-                        })
-                      }
-                      className="text-[11px] text-blue-700 hover:underline font-medium inline-flex items-center gap-0.5"
-                    >
-                      <Plus className="w-3 h-3" /> Tambah
-                    </button>
-                  </div>
+                  {editMode && (
+                    <div className="no-print font-sans flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={ensureMsOffice}
+                        className="text-[11px] text-stone-600 hover:text-stone-900 underline"
+                      >
+                        + Ms. Office
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChange({
+                            ...data,
+                            kualifikasi: {
+                              ...data.kualifikasi,
+                              hard_skill: [...data.kualifikasi.hard_skill, ""],
+                            },
+                          })
+                        }
+                        className="text-[11px] text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-0.5 rounded-full font-semibold inline-flex items-center gap-0.5"
+                      >
+                        <Plus className="w-3 h-3" /> Tambah
+                      </button>
+                    </div>
+                  )}
                 </div>
-                <div className="pl-9 space-y-0.5">
+                <div className="pl-9 space-y-1 mt-0.5">
                   {data.kualifikasi.hard_skill.map((skill, idx) => (
-                    <div key={`hs-${idx}`} className="group flex items-start gap-2">
+                    <div key={`hs-${idx}`} className="flex items-start gap-2">
                       <span className="text-[9pt] pt-1">●</span>
                       <div className="flex-1 min-w-0">
-                        <EditableDocCell
+                        <EditableField
                           value={skill}
+                          editMode={editMode}
                           onChange={(val) => {
                             const next = [...data.kualifikasi.hard_skill];
                             next[idx] = val;
@@ -750,24 +899,26 @@ export function DocumentPreview({
                           }}
                         />
                       </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onChange({
-                            ...data,
-                            kualifikasi: {
-                              ...data.kualifikasi,
-                              hard_skill: data.kualifikasi.hard_skill.filter(
-                                (_, i) => i !== idx
-                              ),
-                            },
-                          })
-                        }
-                        className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-600"
-                        aria-label="Hapus hard skill"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
+                      {editMode && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onChange({
+                              ...data,
+                              kualifikasi: {
+                                ...data.kualifikasi,
+                                hard_skill: data.kualifikasi.hard_skill.filter(
+                                  (_, i) => i !== idx
+                                ),
+                              },
+                            })
+                          }
+                          className="p-1 text-stone-400 hover:text-rose-600"
+                          aria-label="Hapus hard skill"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -775,19 +926,73 @@ export function DocumentPreview({
             </div>
           </section>
 
-          {/* SIGNATURE BLOCK */}
+          {/* SIGNATURE BLOCK (Fully Editable in Mode Edit) */}
           <section className="pt-4">
             <table className="w-full table-fixed">
               <tbody>
                 <tr>
-                  <td className="w-[42%] text-center">{approval.left.label}</td>
+                  <td className="w-[42%] text-center px-2">
+                    <EditableField
+                      value={approval.left.label}
+                      editMode={editMode}
+                      singleLine
+                      align="center"
+                      onChange={(val) =>
+                        onApprovalChange({
+                          ...approval,
+                          left: { ...approval.left, label: val },
+                        })
+                      }
+                    />
+                  </td>
                   <td className="w-[16%]" />
-                  <td className="w-[42%] text-center">{approval.right.label}</td>
+                  <td className="w-[42%] text-center px-2">
+                    <EditableField
+                      value={approval.right.label}
+                      editMode={editMode}
+                      singleLine
+                      align="center"
+                      onChange={(val) =>
+                        onApprovalChange({
+                          ...approval,
+                          right: { ...approval.right, label: val },
+                        })
+                      }
+                    />
+                  </td>
                 </tr>
                 <tr>
-                  <td className="text-center italic">{approval.left.role}</td>
+                  <td className="text-center italic px-2 pt-0.5">
+                    <EditableField
+                      value={approval.left.role}
+                      editMode={editMode}
+                      singleLine
+                      italic
+                      align="center"
+                      onChange={(val) =>
+                        onApprovalChange({
+                          ...approval,
+                          left: { ...approval.left, role: val },
+                        })
+                      }
+                    />
+                  </td>
                   <td />
-                  <td className="text-center italic">{approval.right.role}</td>
+                  <td className="text-center italic px-2 pt-0.5">
+                    <EditableField
+                      value={approval.right.role}
+                      editMode={editMode}
+                      singleLine
+                      italic
+                      align="center"
+                      onChange={(val) =>
+                        onApprovalChange({
+                          ...approval,
+                          right: { ...approval.right, role: val },
+                        })
+                      }
+                    />
+                  </td>
                 </tr>
                 <tr>
                   <td className="h-16" />
@@ -795,9 +1000,35 @@ export function DocumentPreview({
                   <td className="h-16" />
                 </tr>
                 <tr>
-                  <td className="text-center">{approval.left.name}</td>
+                  <td className="text-center px-2">
+                    <EditableField
+                      value={approval.left.name}
+                      editMode={editMode}
+                      singleLine
+                      align="center"
+                      onChange={(val) =>
+                        onApprovalChange({
+                          ...approval,
+                          left: { ...approval.left, name: val },
+                        })
+                      }
+                    />
+                  </td>
                   <td />
-                  <td className="text-center">{approval.right.name}</td>
+                  <td className="text-center px-2">
+                    <EditableField
+                      value={approval.right.name}
+                      editMode={editMode}
+                      singleLine
+                      align="center"
+                      onChange={(val) =>
+                        onApprovalChange({
+                          ...approval,
+                          right: { ...approval.right, name: val },
+                        })
+                      }
+                    />
+                  </td>
                 </tr>
               </tbody>
             </table>

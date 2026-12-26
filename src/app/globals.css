@@ -9,19 +9,19 @@
 @layer base {
   html,
   body {
-    background-color: #211d1a;
+    background-color: #1f1b18;
     color: #f7f5ee;
     min-height: 100vh;
     overflow-x: hidden;
   }
 
-  /* Warm sunlit modern office blurred backdrop (pure CSS — zero broken external URLs) */
+  /* Refined warm sunlit architectural office atmosphere */
   body {
     background-image:
-      radial-gradient(58% 50% at 88% 14%, rgba(235, 224, 200, 0.36) 0%, rgba(235, 224, 200, 0) 62%),
-      radial-gradient(52% 48% at 10% 18%, rgba(164, 128, 86, 0.28) 0%, rgba(164, 128, 86, 0) 65%),
-      radial-gradient(60% 50% at 52% 100%, rgba(56, 48, 41, 0.65) 0%, rgba(33, 29, 26, 0) 72%),
-      linear-gradient(135deg, #3c342d 0%, #2a2521 48%, #473e34 100%);
+      radial-gradient(62% 52% at 86% 10%, rgba(242, 229, 201, 0.34) 0%, rgba(242, 229, 201, 0) 60%),
+      radial-gradient(48% 46% at 12% 20%, rgba(176, 136, 92, 0.26) 0%, rgba(176, 136, 92, 0) 64%),
+      radial-gradient(55% 45% at 50% 96%, rgba(44, 37, 31, 0.72) 0%, rgba(31, 27, 24, 0) 72%),
+      linear-gradient(140deg, #3e352d 0%, #27221e 50%, #463c32 100%);
     background-attachment: fixed;
   }
 }
@@ -29,69 +29,98 @@
 @layer components {
   .spatial-window {
     background: linear-gradient(
-      145deg,
-      rgba(56, 52, 48, 0.72) 0%,
-      rgba(36, 33, 30, 0.78) 100%
+      155deg,
+      rgba(62, 57, 52, 0.74) 0%,
+      rgba(34, 31, 28, 0.82) 100%
     );
-    backdrop-filter: blur(28px);
-    -webkit-backdrop-filter: blur(28px);
-    border: 1px solid rgba(255, 250, 236, 0.16);
+    backdrop-filter: blur(32px);
+    -webkit-backdrop-filter: blur(32px);
+    border: 1px solid rgba(255, 250, 236, 0.17);
     box-shadow:
-      0 28px 70px rgba(10, 8, 6, 0.55),
-      inset 0 1px 0 rgba(255, 252, 242, 0.14);
+      0 32px 80px -16px rgba(8, 6, 4, 0.62),
+      0 6px 18px rgba(8, 6, 4, 0.28),
+      inset 0 1px 0 rgba(255, 252, 242, 0.18),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.25);
   }
 
   .spatial-dock {
-    background: rgba(54, 50, 46, 0.62);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
+    background: rgba(54, 49, 44, 0.66);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
     border: 1px solid rgba(255, 250, 236, 0.16);
-    box-shadow: 0 18px 40px rgba(10, 8, 6, 0.35);
+    box-shadow:
+      0 20px 44px -8px rgba(8, 6, 4, 0.44),
+      inset 0 1px 0 rgba(255, 252, 242, 0.14);
   }
 
   .smoked-card {
-    background: rgba(255, 252, 244, 0.065);
+    background: rgba(255, 252, 244, 0.06);
     border: 1px solid rgba(255, 250, 236, 0.12);
-    box-shadow: inset 0 1px 0 rgba(255, 252, 242, 0.06);
+    box-shadow:
+      0 8px 24px -10px rgba(8, 6, 4, 0.3),
+      inset 0 1px 0 rgba(255, 252, 242, 0.08);
   }
 
   .smoked-subcard {
-    background: rgba(20, 18, 16, 0.34);
-    border: 1px solid rgba(255, 250, 236, 0.1);
+    background: rgba(18, 16, 14, 0.32);
+    border: 1px solid rgba(255, 250, 236, 0.11);
+    box-shadow: inset 0 1px 0 rgba(255, 252, 242, 0.06);
   }
 
   .ivory-card {
-    background: #f7f5e8;
+    background: linear-gradient(180deg, #faf8ee 0%, #f2efe0 100%);
     color: #1c1b18;
-    border: 1px solid rgba(255, 255, 255, 0.7);
-    box-shadow: 0 12px 28px rgba(10, 8, 6, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 14px 32px -10px rgba(8, 6, 4, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
   .ivory-pill {
     background: #f7f5e8;
     color: #1c1b18;
-    box-shadow: 0 2px 10px rgba(10, 8, 6, 0.22);
+    box-shadow:
+      0 2px 10px rgba(8, 6, 4, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .ivory-pill:hover:not(:disabled) {
+    filter: brightness(0.97);
+  }
+
+  .ivory-pill:active:not(:disabled) {
+    transform: translateY(0.5px);
   }
 
   .glass-field {
-    background: rgba(20, 18, 16, 0.4);
-    border: 1px solid rgba(255, 250, 236, 0.14);
+    background: rgba(18, 16, 14, 0.42);
+    border: 1px solid rgba(255, 250, 236, 0.13);
     color: #f7f5ee;
     transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
   }
 
   .glass-field::placeholder {
-    color: rgba(226, 220, 206, 0.48);
+    color: rgba(226, 220, 206, 0.42);
   }
 
   .glass-field:focus {
     outline: none;
-    background: rgba(20, 18, 16, 0.62);
+    background: rgba(18, 16, 14, 0.65);
     border-color: rgba(247, 245, 232, 0.55);
-    box-shadow: 0 0 0 3px rgba(247, 245, 232, 0.12);
+    box-shadow: 0 0 0 3px rgba(247, 245, 232, 0.11);
   }
 
-  /* Buttons used by views & A4 sheet */
+  .field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: rgba(229, 224, 213, 0.72);
+    margin-bottom: 4px;
+    padding-left: 4px;
+  }
+
   .btn-primary {
     background: #1c1b18;
     color: #f7f5e8;
@@ -99,72 +128,33 @@
   }
 
   .btn-primary:hover:not(:disabled) {
-    background: #2e2c27;
+    background: #2f2d28;
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(0.5px);
   }
 
   .btn-primary:disabled {
-    opacity: 0.45;
+    opacity: 0.42;
     cursor: not-allowed;
   }
 
   .btn-secondary {
-    background: rgba(255, 252, 244, 0.08);
+    background: rgba(255, 252, 244, 0.075);
     color: #f7f5ee;
-    border: 1px solid rgba(255, 250, 236, 0.16);
+    border: 1px solid rgba(255, 250, 236, 0.15);
     transition: background-color 0.15s ease, border-color 0.15s ease;
   }
 
   .btn-secondary:hover:not(:disabled) {
-    background: rgba(255, 252, 244, 0.16);
+    background: rgba(255, 252, 244, 0.15);
     border-color: rgba(255, 250, 236, 0.28);
   }
 
   .btn-secondary:disabled {
-    opacity: 0.4;
+    opacity: 0.38;
     cursor: not-allowed;
-  }
-
-  .ui-card {
-    background: rgba(255, 252, 244, 0.065);
-    border: 1px solid rgba(255, 250, 236, 0.12);
-    color: #f7f5ee;
-  }
-
-  .ui-input {
-    background: rgba(20, 18, 16, 0.4);
-    border: 1px solid rgba(255, 250, 236, 0.14);
-    color: #f7f5ee;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  .ui-input::placeholder {
-    color: rgba(226, 220, 206, 0.48);
-  }
-
-  .ui-input:focus {
-    outline: none;
-    border-color: rgba(247, 245, 232, 0.55);
-    box-shadow: 0 0 0 3px rgba(247, 245, 232, 0.12);
-  }
-
-  /* White A4 paper editor cells stay strictly light */
-  .doc-edit {
-    background: transparent;
-    color: #000000;
-    border: 1px solid transparent;
-    border-radius: 3px;
-    transition: background-color 0.12s ease, border-color 0.12s ease;
-  }
-
-  .doc-edit:hover {
-    background: #faf9f2;
-    border-color: #d6d3c4;
-  }
-
-  .doc-edit:focus {
-    outline: none;
-    background: #fefce8;
-    border-color: #eab308;
   }
 
   .sheet-btn {
@@ -175,6 +165,12 @@
 
   .sheet-btn:hover {
     background: #ebe8d8;
+  }
+
+  .paper-shadow {
+    box-shadow:
+      0 2px 6px rgba(10, 8, 6, 0.18),
+      0 22px 48px -12px rgba(10, 8, 6, 0.42);
   }
 }
 
